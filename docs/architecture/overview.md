@@ -61,6 +61,15 @@ Local tokenizers run automatically as the user types. Provider-reported counts (
 send text to the provider, so they run only after the user asks, and the UI says where the
 text goes.
 
+### ADR-009 — Optimization suggests edits; it never silently rewrites
+The optimizer returns independent edits against the original, each with a reason, its
+measured token savings and the result of checking it, and the user accepts or rejects
+each one. Rule edits that save no tokens with the chosen tokenizer, or that change
+critical information in their sentence, are dropped. A Claude rewrite is treated as a
+proposal: it is split into edits, checked deterministically, reviewed for meaning by a
+second call, and never recommended if any part fails. Deterministic checks are labelled
+as pattern matching, not proof of equivalence. Details: `optimization.md`.
+
 ## Data model (Phase 0)
 
 | Table | Purpose |
