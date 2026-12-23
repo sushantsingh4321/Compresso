@@ -34,8 +34,22 @@ cd apps/api && uv run uvicorn app.main:app --reload --port 8000
 npm run dev:web     # from the repo root → http://localhost:3000
 ```
 
+## Administrator access
+
+Sign up in the web app, then grant yourself admin rights from `apps/api` (same
+`COMPRESSO_DATABASE_URL` as the API):
+
+```bash
+uv run python -m scripts.set_admin you@example.com          # grant
+uv run python -m scripts.set_admin you@example.com --revoke # remove
+```
+
+**Administration** then appears in the workspace navigation.
+
 ## Tests
 - API: `cd apps/api && uv run pytest` (SQLite per test, no external services)
 - Web unit: `npm run test:web`
 - E2E: start both servers, then `cd apps/web && npx playwright test`.
   Raise the auth rate limit for repeated runs: `COMPRESSO_AUTH_RATE_LIMIT_ATTEMPTS=1000`.
+  Export the API's `COMPRESSO_DATABASE_URL` in the Playwright shell too, or the admin test is
+  skipped (it grants admin rights with `scripts.set_admin`).

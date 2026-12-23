@@ -90,15 +90,24 @@ session-only, so a leaked key cannot create keys, read saved texts or delete the
 Usage is recorded by an ASGI middleware after the response and holds metadata only.
 Details: `docs/api/public-api.md`.
 
+### ADR-013 — No billing until a payment provider is chosen
+Plans exist as monthly limits enforced by metering, but nothing is charged: a payment
+integration needs a provider account and prices, which are business decisions not yet
+made. The UI says payments are not set up and plans are changed by an administrator,
+instead of showing prices or an upgrade button that does nothing. Details:
+`plans-and-admin.md`.
+
 ## Data model (Phase 0)
 
 | Table | Purpose |
 | --- | --- |
-| `users` | Email (lower-cased, unique), Argon2id `password_hash` (nullable for future OAuth-only users), status |
+| `users` | Email (lower-cased, unique), Argon2id `password_hash` (nullable for OAuth-only users), status, `is_admin` (Phase 6) |
 | `oauth_accounts` | Google/GitHub identities (unique `provider + provider_user_id`), linked by OAuth sign-in |
-| `workspaces` | One `personal` workspace created at signup; `history_retention_days` (null = keep) |
+| `workspaces` | One `personal` workspace created at signup; `plan` (Phase 6); `history_retention_days` (null = keep) |
 | `projects` | Named groups of saved results, unique name per workspace (Phase 4) |
 | `api_keys` | Developer keys: HMAC of the secret, display prefix, expiry, last use, revocation (Phase 5) |
+| `usage_counters` | Uses per workspace, UTC month and metric; enforced against plan limits (Phase 6) |
+| `audit_events` | Administrative changes with ids and old/new values (Phase 6) |
 | `api_usage` | One metadata row per API-key request (method, route, status, duration, size); 90-day retention (Phase 5) |
 | `optimization_runs` | Saved results with server-recounted tokens (Phase 3); nullable `project_id` (`SET NULL`) |
 | `user_sessions` | Hashed browser-session tokens with expiry and revocation |

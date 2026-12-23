@@ -84,3 +84,18 @@ Phase 5 adds API keys and usage. Calling with a key is described in
 | `POST /api/v1/developer/keys` | signed in (session only) | Create a key (`name`, optional `expires_in_days`). The response's `secret` is the only time the full key is returned. 409 `too_many_keys` above `COMPRESSO_API_KEYS_PER_WORKSPACE` active keys. |
 | `POST /api/v1/developer/keys/{id}/revoke` | signed in (session only) | Revoke immediately. |
 | `GET /api/v1/developer/usage?days=` | signed in (session only) | Requests made with the workspace's keys over 1–90 UTC days: totals, errors, rate-limited, per day, per endpoint (with average duration) and per key. |
+
+Phase 6 adds plans, metering and administration:
+
+| Endpoint | Auth | Purpose |
+|---|---|---|
+| `GET /api/v1/plan` | signed in | The workspace's plan, this UTC month's usage per metered feature against its limits, the reset time, listed plans, and `billing_configured` (false: there is no payment integration). |
+| `GET /api/v1/admin/overview` | administrator (session) | Users (total, active, suspended, admins, new in 30 days), workspaces per plan, saved results, active API keys, this month's metered uses across workspaces, and assignable plans. |
+| `GET /api/v1/admin/users?query=&limit=&offset=` | administrator (session) | Accounts with plan, status, saved-result count and this month's uses. Metadata only, never saved texts. |
+| `PATCH /api/v1/admin/users/{id}` | administrator (session) | `status` (`active`/`suspended`; suspending revokes sessions and stops API keys) and/or `plan`. Admins can't change their own status (409). Every change is audited. |
+| `GET /api/v1/admin/audit` | administrator (session) | Administrative changes, newest first. |
+
+Metered endpoints return 429 `quota_exceeded` (with `details.metric`, `details.limit`,
+`details.resets_at`) once a workspace reaches its plan's monthly limit for that feature;
+the per-minute 429 `rate_limited` is separate. `UserOut` now has `is_admin` and
+`WorkspaceOut` has `plan`.
