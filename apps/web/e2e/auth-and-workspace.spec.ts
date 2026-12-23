@@ -39,15 +39,14 @@ test("sign up, use the editor, sign out", async ({ page, isMobile }) => {
   const stats = page.locator("[aria-live=polite]");
   await expect(stats).toContainText("Words6");
   await expect(stats).toContainText("Lines2");
-  // Optimization is not built yet and must not pretend to be.
-  await expect(page.getByRole("button", { name: "Optimize" })).toBeDisabled();
+  await expect(page.getByRole("button", { name: "Optimize", exact: true })).toBeEnabled();
 
   await page.getByRole("radio", { name: "Prompt" }).click();
   await expect(page.getByRole("radio", { name: "Prompt" })).toHaveAttribute("aria-checked", "true");
 
   if (isMobile) {
     await page.getByRole("tab", { name: "optimized" }).click();
-    await expect(page.getByText("No optimized version")).toBeVisible();
+    await expect(page.getByText("No optimized version yet")).toBeVisible();
     await page.getByRole("button", { name: "Menu" }).click();
   }
   await page.getByRole("button", { name: "Sign out" }).click();
