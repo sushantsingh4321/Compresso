@@ -15,6 +15,7 @@ from app.core.db import Database
 from app.core.errors import install_error_handlers
 from app.core.logging import RequestContextMiddleware, configure_logging
 from app.core.rate_limit import InMemoryRateLimiter
+from app.modules.optimization.llm import AnthropicRewriter
 from app.modules.tokenization.assets import AssetStore
 from app.modules.tokenization.registry import TokenizerRegistry
 
@@ -50,9 +51,21 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.state.analyze_limiter = InMemoryRateLimiter(
         limit=settings.analyze_rate_limit_per_minute, window_seconds=60
     )
+    anthropic_key = (
+        settings.anthropic_api_key.get_secret_value() if settings.anthropic_api_key else None
+    )
     app.state.tokenizers = TokenizerRegistry(
         AssetStore(settings.tokenizer_cache_dir, auto_download=settings.tokenizer_auto_download),
-        settings.anthropic_api_key.get_secret_value() if settings.anthropic_api_key else None,
+        anthropic_key,
+    )
+    app.state.optimize_limiter = InMemoryRateLimiter(
+        limit=settings.optimize_rate_limit_per_minute, window_seconds=60
+    )
+    app.state.llm_limiter = InMemoryRateLimiter(
+        limit=settings.llm_rate_limit_per_minute, window_seconds=60
+    )
+    app.state.rewriter = (
+        AnthropicRewriter(anthropic_key, settings.optimizer_llm_model) if anthropic_key else None
     )
     # tiktoken caches its encoding files here too (read at first use).
     os.environ.setdefault("TIKTOKEN_CACHE_DIR", str(settings.tokenizer_cache_dir / "tiktoken"))
