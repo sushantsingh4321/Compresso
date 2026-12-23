@@ -36,6 +36,7 @@ class UserOut(BaseModel):
     display_name: str | None
     avatar_url: str | None
     email_verified: bool
+    is_admin: bool
     created_at: datetime
 
 
@@ -45,6 +46,7 @@ class WorkspaceOut(BaseModel):
     id: uuid.UUID
     name: str
     workspace_type: str
+    plan: str
     created_at: datetime
 
 

@@ -5,11 +5,14 @@ import asyncio
 from fastapi import APIRouter, Request, UploadFile
 from pydantic import BaseModel
 
-from app.api.deps import SettingsDep
+from app.api.deps import DbSession, SettingsDep
 from app.core.errors import AppError, ErrorResponse, PayloadTooLarge, RateLimited
 from app.core.rate_limit import RateLimiter
 from app.modules.auth.deps import CurrentUser
+from app.modules.auth.service import personal_workspace
 from app.modules.documents.extract import DocumentFormat, ExtractionError, extract
+from app.modules.plans.metering import consume
+from app.modules.plans.plans import Metric
 
 router = APIRouter(prefix="/documents", tags=["documents"])
 
@@ -39,7 +42,7 @@ class DocumentRejected(AppError):
     },
 )
 async def extract_document(
-    file: UploadFile, request: Request, user: CurrentUser, settings: SettingsDep
+    file: UploadFile, request: Request, user: CurrentUser, settings: SettingsDep, db: DbSession
 ) -> DocumentOut:
     """Extract the text of a .txt, .md, .docx or .pdf file. The file is not stored."""
     limiter: RateLimiter = request.app.state.optimize_limiter
@@ -56,6 +59,7 @@ async def extract_document(
         result = await asyncio.to_thread(extract, filename, data)
     except ExtractionError as exc:
         raise DocumentRejected(exc.message, code=exc.code) from exc
+    await consume(db, await personal_workspace(db, user), Metric.DOCUMENT)
     if len(result.text) > settings.analyze_max_chars:
         raise PayloadTooLarge(
             f"This document has {len(result.text):,} characters of text; the editor takes up to "

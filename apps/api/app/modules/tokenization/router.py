@@ -2,10 +2,12 @@ from __future__ import annotations
 
 from fastapi import APIRouter, Request
 
-from app.api.deps import SettingsDep
+from app.api.deps import DbSession, SettingsDep
 from app.core.errors import ErrorResponse, PayloadTooLarge, RateLimited
 from app.core.rate_limit import RateLimiter
-from app.modules.developer.keys import CurrentPrincipal
+from app.modules.developer.keys import CurrentPrincipal, workspace_of
+from app.modules.plans.metering import consume
+from app.modules.plans.plans import Metric
 from app.modules.tokenization import service
 from app.modules.tokenization.registry import MODELS, TOKENIZERS, TokenizerRegistry
 from app.modules.tokenization.schemas import (
@@ -68,7 +70,11 @@ async def list_models(request: Request) -> ModelsOut:
     },
 )
 async def analyze(
-    body: AnalyzeRequest, request: Request, principal: CurrentPrincipal, settings: SettingsDep
+    body: AnalyzeRequest,
+    request: Request,
+    principal: CurrentPrincipal,
+    settings: SettingsDep,
+    db: DbSession,
 ) -> AnalyzeOut:
     """Tokenize text with one or more models and attribute tokens to words.
 
@@ -82,4 +88,5 @@ async def analyze(
     limiter: RateLimiter = request.app.state.analyze_limiter
     if not limiter.hit(f"analyze:{principal.user.id}"):
         raise RateLimited("Too many analysis requests. Wait a moment and try again.")
+    await consume(db, await workspace_of(db, principal), Metric.ANALYZE)
     return await service.analyze(_registry(request), body)
