@@ -19,6 +19,6 @@
 | --- | --- |
 | Rate limiter is in-memory: correct for one API process only. | Redis backend before running >1 replica (Phase 5). |
 | Per-IP limits trust `X-Forwarded-For`, which the Next.js rewrite passes through if the client sets it, so per-IP signup limits can be bypassed. Per-account login limits cannot. | Configure the trusted proxy chain (CloudFront → ALB → web → API) and derive the client IP from the rightmost trusted hop (Phase 7). |
-| Email verification, password reset, OAuth not implemented. Duplicate-email signup returns 409 (reveals that an account exists). | Phase 4, with verification-email flow replacing the 409. |
+| Email verification and password reset not implemented (no outgoing email). Duplicate-email signup returns 409 (reveals that an account exists). OAuth sign-in is implemented (Phase 4) but untested against the real providers. | With an email-sending service, a verification flow replacing the 409. |
 | No Content-Security-Policy yet. | Add nonce-based CSP once third-party scripts are known (Phase 7). |
-| Expired session rows are not purged. | Scheduled cleanup job with the worker infrastructure (Phase 2). |
+| Expired session rows are not purged; retention deletes saved results on read, not on a schedule. | Scheduled cleanup jobs once background workers exist. |

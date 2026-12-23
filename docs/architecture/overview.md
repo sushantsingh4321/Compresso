@@ -70,13 +70,27 @@ proposal: it is split into edits, checked deterministically, reviewed for meanin
 second call, and never recommended if any part fails. Deterministic checks are labelled
 as pattern matching, not proof of equivalence. Details: `optimization.md`.
 
+### ADR-010 — Provider sign-in never links to an existing account by email
+An OAuth identity whose email matches an existing account is refused with
+`account_exists` instead of being merged. Linking happens only while signed in. A
+compromised or misconfigured provider account therefore cannot take over a password
+account. Details: `workspace-data.md`.
+
+### ADR-011 — Retention is enforced on read until there is a worker
+Results past the workspace's retention period are deleted when the setting changes and on
+every read path that could show them (history, a result, privacy settings, export). They
+are never displayed after expiry. A scheduled purge replaces this once background workers
+exist.
+
 ## Data model (Phase 0)
 
 | Table | Purpose |
 | --- | --- |
 | `users` | Email (lower-cased, unique), Argon2id `password_hash` (nullable for future OAuth-only users), status |
-| `oauth_accounts` | Google/GitHub identities (unique `provider + provider_user_id`); populated in Phase 4 |
-| `workspaces` | One `personal` workspace created at signup |
+| `oauth_accounts` | Google/GitHub identities (unique `provider + provider_user_id`), linked by OAuth sign-in |
+| `workspaces` | One `personal` workspace created at signup; `history_retention_days` (null = keep) |
+| `projects` | Named groups of saved results, unique name per workspace (Phase 4) |
+| `optimization_runs` | Saved results with server-recounted tokens (Phase 3); nullable `project_id` (`SET NULL`) |
 | `user_sessions` | Hashed browser-session tokens with expiry and revocation |
 
 ## Error schema

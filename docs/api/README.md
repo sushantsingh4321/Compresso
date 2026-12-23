@@ -55,3 +55,22 @@ Phase 3 adds comparison, pricing and history:
 | `GET /api/v1/history/summary` | signed in | Saved-result count, average reduction (percent), input cost saved at list prices, and token totals per model. |
 | `GET /api/v1/history/{id}` | signed in | One saved result with both texts. Another workspace's id returns 404. |
 | `DELETE /api/v1/history/{id}` / `DELETE /api/v1/history` | signed in | Delete one saved result, or all of them. |
+
+Phase 4 adds documents, projects, privacy controls and provider sign-in:
+
+| Endpoint | Auth | Purpose |
+|---|---|---|
+| `POST /api/v1/documents/extract` | signed in | Multipart `file` (.txt, .md, .docx, .pdf; up to `COMPRESSO_DOCUMENT_MAX_BYTES`). Returns the plain text, format, character count, page count (PDF) and warnings. The file is read in memory and not stored. 422 with a specific `code` (`unsupported_format`, `format_mismatch`, `not_utf8`, `encrypted`, `no_text`, `document_too_complex`, …) when it can't be read. |
+| `GET /api/v1/projects` | signed in | Projects in the personal workspace, by name, each with its number of saved results. |
+| `POST /api/v1/projects` | signed in | Create a project (`name`, optional `description`). Names are unique per workspace (409 `project_exists`). |
+| `GET` / `PATCH` / `DELETE /api/v1/projects/{id}` | signed in | Read, rename/describe, or delete a project. Deleting keeps its saved results, ungrouped. |
+| `GET /api/v1/history?project_id=` | signed in | Saved results in one project. |
+| `PUT /api/v1/history/{id}/project` | signed in | Move a saved result into a project (`project_id`), or out of one (`null`). `POST /api/v1/history` also accepts `project_id`. |
+| `GET` / `PUT /api/v1/account/privacy` | signed in | Retention setting (`history_retention_days`, 1–3650 or null to keep), what is stored, and whether the account has a password. Saving a shorter period deletes older results immediately. |
+| `GET /api/v1/account/export` | signed in | One JSON file (`compresso-export/1`) with the account, sign-in methods, session times, workspace, projects and every saved result with both texts. Password and session hashes are not included. |
+| `POST /api/v1/account/delete` | signed in | Permanently delete the account and everything it owns. Body: `confirm_email` (must match) and `password` (required when the account has one). |
+| `GET /api/v1/auth/oauth/providers` | public | Google and GitHub, each with `configured` (server has a client id and secret). |
+| `GET /api/v1/auth/oauth/{provider}/start?next=` | public | Redirect to the provider (authorization code + PKCE S256). 404 `oauth_not_configured` without credentials. |
+| `GET /api/v1/auth/oauth/{provider}/callback` | public | Provider redirect target. Signs in, creates an account, or (when signed in) links the identity, then redirects to `next`; on failure redirects to `/login` or `/workspace/settings` with `oauth_error=<code>`. |
+| `GET /api/v1/auth/oauth/linked` | signed in | Linked providers and whether a password is set. |
+| `DELETE /api/v1/auth/oauth/{provider}` | signed in | Unlink a provider; 409 `last_sign_in_method` if it is the only way to sign in. |
