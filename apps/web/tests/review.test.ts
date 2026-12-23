@@ -18,6 +18,7 @@ function edit(id: string, start: number, end: number, original: string, replacem
     reason: "test",
     tokens_saved: 1,
     issues: safe ? [] : ["Negations: removed “not”"],
+    needs_review: false,
     default_accepted: safe,
   };
 }
