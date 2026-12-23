@@ -8,7 +8,14 @@ import type {
   VerificationOut,
 } from "@compresso/shared-contracts";
 import Link from "next/link";
-import { useEffect, useMemo, useReducer, useRef, useState, type KeyboardEvent } from "react";
+import {
+  useEffect,
+  useMemo,
+  useReducer,
+  useRef,
+  useState,
+  type KeyboardEvent,
+} from "react";
 
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -21,7 +28,14 @@ import { ApiError } from "@/lib/api";
 import { cn } from "@/lib/cn";
 
 import { useRecalculation } from "./api";
-import { compose, initialReview, reviewReducer, segments, type Decision } from "./review";
+import {
+  compose,
+  initialReview,
+  reviewReducer,
+  segments,
+  type Decision,
+  type Decisions,
+} from "./review";
 
 export interface OptimizeResult {
   id: number;
@@ -32,7 +46,10 @@ export interface OptimizeResult {
 
 type View = "changes" | "result" | "checks" | "models";
 
-const VERDICT: Record<VerificationOut["verdict"], { label: string; tone: "success" | "warning" | "danger" }> = {
+const VERDICT: Record<
+  VerificationOut["verdict"],
+  { label: string; tone: "success" | "warning" | "danger" }
+> = {
   passed: { label: "checks passed", tone: "success" },
   warning: { label: "check warnings", tone: "warning" },
   failed: { label: "checks failed", tone: "danger" },
@@ -42,12 +59,22 @@ function fmt(n: number) {
   return n.toLocaleString();
 }
 
-function Message({ title, children }: { title: string; children?: React.ReactNode }) {
+function Message({
+  title,
+  children,
+}: {
+  title: string;
+  children?: React.ReactNode;
+}) {
   return (
     <div className="flex flex-1 items-center justify-center px-6 py-12">
       <div className="max-w-sm text-center">
         <p className="text-sm font-medium">{title}</p>
-        {children ? <div className="mt-2 text-[13px] leading-relaxed text-fg-muted">{children}</div> : null}
+        {children ? (
+          <div className="mt-2 text-[13px] leading-relaxed text-fg-muted">
+            {children}
+          </div>
+        ) : null}
       </div>
     </div>
   );
@@ -78,7 +105,9 @@ export function OptimizedPanel({
   if (error && !result) {
     return (
       <Message title="Optimization failed">
-        {error instanceof ApiError ? error.message : "Something went wrong. Try again."}
+        {error instanceof ApiError
+          ? error.message
+          : "Something went wrong. Try again."}
       </Message>
     );
   }
@@ -86,8 +115,9 @@ export function OptimizedPanel({
     return (
       <Message title="No optimized version yet">
         <p>
-          Press <span className="font-medium text-fg">Optimize</span> to get suggested edits. Each edit lists the
-          tokens it saves with the selected model&apos;s tokenizer, and you can accept or reject it.
+          Press <span className="font-medium text-fg">Optimize</span> to get
+          suggested edits. Each edit lists the tokens it saves with the selected
+          model&apos;s tokenizer, and you can accept or reject it.
         </p>
         {capabilities ? (
           <p className="mt-2 text-[12px] text-fg-subtle">
@@ -124,7 +154,13 @@ export function OptimizedPanel({
   );
 }
 
-function ResultView({ result, onUseText }: { result: OptimizeResult; onUseText: (text: string) => void }) {
+function ResultView({
+  result,
+  onUseText,
+}: {
+  result: OptimizeResult;
+  onUseText: (text: string) => void;
+}) {
   const { data } = result;
   const [index, setIndex] = useState(data.selected);
   const candidate = data.candidates[index] ?? data.candidates[0]!;
@@ -133,7 +169,11 @@ function ResultView({ result, onUseText }: { result: OptimizeResult; onUseText: 
     <div className="flex min-h-0 flex-1 flex-col">
       {data.candidates.length > 1 ? (
         <div className="border-b border-border px-4 py-3 sm:px-6">
-          <div role="radiogroup" aria-label="Results" className="flex flex-wrap gap-2">
+          <div
+            role="radiogroup"
+            aria-label="Results"
+            className="flex flex-wrap gap-2"
+          >
             {data.candidates.map((c, i) => (
               <button
                 key={c.source}
@@ -143,21 +183,34 @@ function ResultView({ result, onUseText }: { result: OptimizeResult; onUseText: 
                 onClick={() => setIndex(i)}
                 className={cn(
                   "rounded-md border px-3 py-1.5 text-left text-[12px] transition-colors",
-                  i === index ? "border-accent/50 bg-accent-soft text-fg" : "border-border text-fg-muted hover:text-fg",
+                  i === index
+                    ? "border-accent/50 bg-accent-soft text-fg"
+                    : "border-border text-fg-muted hover:text-fg",
                 )}
               >
-                <span className="font-medium">{c.source === "llm" ? "Claude rewrite" : "Rule-based"}</span>
+                <span className="font-medium">
+                  {c.source === "llm" ? "Claude rewrite" : "Rule-based"}
+                </span>
                 <span className="ml-2 font-mono tabular-nums">
                   {c.token_count != null ? `${fmt(c.token_count)} tokens` : "—"}
                 </span>
-                {i === data.selected ? <span className="ml-2 text-accent">recommended</span> : null}
+                {i === data.selected ? (
+                  <span className="ml-2 text-accent">recommended</span>
+                ) : null}
               </button>
             ))}
           </div>
-          <p className="mt-2 text-[12px] text-fg-subtle">{data.selection_reason}</p>
+          <p className="mt-2 text-[12px] text-fg-subtle">
+            {data.selection_reason}
+          </p>
         </div>
       ) : null}
-      <CandidateReview key={index} result={result} candidate={candidate} onUseText={onUseText} />
+      <CandidateReview
+        key={index}
+        result={result}
+        candidate={candidate}
+        onUseText={onUseText}
+      />
     </div>
   );
 }
@@ -179,15 +232,34 @@ function CandidateReview({
   const [copied, setCopied] = useState(false);
   const save = useSaveRun();
   const [savedText, setSavedText] = useState<string | null>(null);
-  const composed = useMemo(() => compose(original, edits, state.decisions), [original, edits, state.decisions]);
-  const recalc = useRecalculation(original, composed, candidate.text, mode, data.model_id);
+  const composed = useMemo(
+    () => compose(original, edits, state.decisions),
+    [original, edits, state.decisions],
+  );
+  const recalc = useRecalculation(
+    original,
+    composed,
+    candidate.text,
+    mode,
+    data.model_id,
+  );
   const atBaseline = composed === candidate.text;
 
   const measured = data.measurement.status === "ok";
-  const current = atBaseline ? candidate.token_count : recalc.pending ? undefined : recalc.data?.optimized_tokens;
-  const verification = atBaseline ? candidate.verification : recalc.pending ? undefined : recalc.data?.verification;
+  const current = atBaseline
+    ? candidate.token_count
+    : recalc.pending
+      ? undefined
+      : recalc.data?.optimized_tokens;
+  const verification = atBaseline
+    ? candidate.verification
+    : recalc.pending
+      ? undefined
+      : recalc.data?.verification;
   const recalculating = !atBaseline && (recalc.pending || recalc.isFetching);
-  const accepted = edits.filter((e) => state.decisions[e.id] === "accepted").length;
+  const accepted = edits.filter(
+    (e) => state.decisions[e.id] === "accepted",
+  ).length;
   const selected = edits.find((e) => e.id === selectedId) ?? null;
   const selectedIndex = selected ? edits.indexOf(selected) : -1;
 
@@ -236,21 +308,37 @@ function CandidateReview({
           <div className="flex flex-wrap items-end gap-x-6 gap-y-2">
             <div>
               <p className="text-[12px] text-fg-subtle">Tokens</p>
-              <p className="mt-0.5 flex items-center gap-2 font-mono text-lg tabular-nums" data-testid="optimized-tokens">
+              <p
+                className="mt-0.5 flex items-center gap-2 font-mono text-lg tabular-nums"
+                data-testid="optimized-tokens"
+              >
                 {fmt(data.original_tokens)}
                 <span className="text-fg-subtle">→</span>
-                {current != null ? fmt(current) : <Spinner className="size-3.5" />}
+                {current != null ? (
+                  fmt(current)
+                ) : (
+                  <Spinner className="size-3.5" />
+                )}
                 <CountKindBadge kind={data.count_kind} />
               </p>
             </div>
             {current != null ? (
               <div>
                 <p className="text-[12px] text-fg-subtle">Saved</p>
-                <p className="mt-0.5 font-mono text-lg text-success tabular-nums" data-testid="tokens-saved">
+                <p
+                  className="mt-0.5 font-mono text-lg text-success tabular-nums"
+                  data-testid="tokens-saved"
+                >
                   {fmt(data.original_tokens - current)}
                   {data.original_tokens > 0 ? (
                     <span className="ml-1.5 text-[13px]">
-                      ({(((data.original_tokens - current) / data.original_tokens) * 100).toFixed(1)}%)
+                      (
+                      {(
+                        ((data.original_tokens - current) /
+                          data.original_tokens) *
+                        100
+                      ).toFixed(1)}
+                      %)
                     </span>
                   ) : null}
                 </p>
@@ -264,18 +352,27 @@ function CandidateReview({
           </div>
         ) : (
           <p className="text-[13px] text-warning">
-            Token savings unavailable: {data.measurement.error?.message ?? "the tokenizer could not run."}
+            Token savings unavailable:{" "}
+            {data.measurement.error?.message ?? "the tokenizer could not run."}
           </p>
         )}
         <div className="mt-3 flex flex-wrap items-center gap-2 text-[12px] text-fg-muted">
           {verification ? (
-            <button type="button" onClick={() => setView("checks")} className="cursor-pointer">
-              <Badge tone={VERDICT[verification.verdict].tone}>{VERDICT[verification.verdict].label}</Badge>
+            <button
+              type="button"
+              onClick={() => setView("checks")}
+              className="cursor-pointer"
+            >
+              <Badge tone={VERDICT[verification.verdict].tone}>
+                {VERDICT[verification.verdict].label}
+              </Badge>
             </button>
           ) : null}
           {candidate.review ? (
             <Badge tone={candidate.review.equivalent ? "success" : "danger"}>
-              {candidate.review.equivalent ? "Claude: same meaning" : "Claude: meaning changed"}
+              {candidate.review.equivalent
+                ? "Claude: same meaning"
+                : "Claude: meaning changed"}
             </Badge>
           ) : null}
           <span>
@@ -285,8 +382,11 @@ function CandidateReview({
         </div>
         {data.skipped_no_savings > 0 ? (
           <p className="mt-2 text-[12px] text-fg-subtle">
-            {data.skipped_no_savings} rule {data.skipped_no_savings === 1 ? "match was" : "matches were"} left out
-            because {data.skipped_no_savings === 1 ? "it saves" : "they save"} no tokens with this tokenizer.
+            {data.skipped_no_savings} rule{" "}
+            {data.skipped_no_savings === 1 ? "match was" : "matches were"} left
+            out because{" "}
+            {data.skipped_no_savings === 1 ? "it saves" : "they save"} no tokens
+            with this tokenizer.
           </p>
         ) : null}
         {(candidate.notes ?? []).map((n) => (
@@ -297,17 +397,31 @@ function CandidateReview({
       </div>
 
       {save.isError ? (
-        <p role="alert" className="border-b border-border px-4 py-2 text-[12px] text-danger sm:px-6">
-          Couldn&apos;t save: {save.error instanceof ApiError ? save.error.message : "try again."}
+        <p
+          role="alert"
+          className="border-b border-border px-4 py-2 text-[12px] text-danger sm:px-6"
+        >
+          Couldn&apos;t save:{" "}
+          {save.error instanceof ApiError ? save.error.message : "try again."}
         </p>
       ) : null}
 
       {/* Toolbar */}
       <div className="flex flex-wrap items-center gap-1.5 border-b border-border px-4 py-2 sm:px-6">
-        <Button size="sm" variant="ghost" onClick={() => dispatch({ type: "all", decision: "accepted" })} disabled={!edits.length}>
+        <Button
+          size="sm"
+          variant="ghost"
+          onClick={() => dispatch({ type: "all", decision: "accepted" })}
+          disabled={!edits.length}
+        >
           Accept all
         </Button>
-        <Button size="sm" variant="ghost" onClick={() => dispatch({ type: "all", decision: "rejected" })} disabled={!edits.length}>
+        <Button
+          size="sm"
+          variant="ghost"
+          onClick={() => dispatch({ type: "all", decision: "rejected" })}
+          disabled={!edits.length}
+        >
           Reject all
         </Button>
         <Button
@@ -320,15 +434,28 @@ function CandidateReview({
           Reset
         </Button>
         <span className="mx-1 h-4 w-px bg-border" aria-hidden />
-        <Button size="sm" variant="ghost" onClick={() => dispatch({ type: "undo" })} disabled={!state.past.length}>
+        <Button
+          size="sm"
+          variant="ghost"
+          onClick={() => dispatch({ type: "undo" })}
+          disabled={!state.past.length}
+        >
           Undo
         </Button>
-        <Button size="sm" variant="ghost" onClick={() => dispatch({ type: "redo" })} disabled={!state.future.length}>
+        <Button
+          size="sm"
+          variant="ghost"
+          onClick={() => dispatch({ type: "redo" })}
+          disabled={!state.future.length}
+        >
           Redo
         </Button>
         <div className="ml-auto flex items-center gap-1.5">
           {savedCurrent ? (
-            <Link href="/workspace/history" className="px-2 text-[13px] text-success hover:underline">
+            <Link
+              href="/workspace/history"
+              className="px-2 text-[13px] text-success hover:underline"
+            >
               Saved
             </Link>
           ) : (
@@ -345,14 +472,23 @@ function CandidateReview({
           <Button size="sm" variant="ghost" onClick={copy}>
             {copied ? "Copied" : "Copy"}
           </Button>
-          <Button size="sm" variant="secondary" onClick={() => onUseText(composed)} title="Replace the original with this text">
+          <Button
+            size="sm"
+            variant="secondary"
+            onClick={() => onUseText(composed)}
+            title="Replace the original with this text"
+          >
             Use this text
           </Button>
         </div>
       </div>
 
       {/* Views */}
-      <div className="flex h-9 items-stretch gap-4 border-b border-border px-4 sm:px-6" role="tablist" aria-label="Optimized views">
+      <div
+        className="flex h-9 items-stretch gap-4 border-b border-border px-4 sm:px-6"
+        role="tablist"
+        aria-label="Optimized views"
+      >
         {(
           [
             ["changes", `Changes (${edits.length})`],
@@ -369,7 +505,9 @@ function CandidateReview({
             onClick={() => setView(v)}
             className={cn(
               "-mb-px border-b-2 text-[12px] font-medium transition-colors",
-              view === v ? "border-accent text-fg" : "border-transparent text-fg-muted hover:text-fg",
+              view === v
+                ? "border-accent text-fg"
+                : "border-transparent text-fg-muted hover:text-fg",
             )}
           >
             {label}
@@ -380,18 +518,27 @@ function CandidateReview({
       <div className="min-h-0 flex-1 overflow-auto">
         {view === "changes" ? (
           edits.length ? (
-            <InlineDiff
-              original={original}
-              edits={edits}
-              decisions={state.decisions}
-              selectedId={selectedId}
-              onSelect={setSelectedId}
-              mono={mode === "prompt"}
-            />
+            <>
+              <ReviewNotice edits={edits} decisions={state.decisions} />
+              <InlineDiff
+                original={original}
+                edits={edits}
+                decisions={state.decisions}
+                selectedId={selectedId}
+                onSelect={setSelectedId}
+                mono={mode === "prompt"}
+              />
+            </>
           ) : (
             <Message title="No edits to suggest">
-              Nothing in this text matched an edit that saves tokens at this level. Try a higher level
-              {data.llm.status === "not_requested" ? " or a Claude rewrite" : ""}.
+              Nothing in this text matched an edit that saves tokens at this
+              level. Common words are usually a single token already, so there
+              is often nothing cheaper to swap them for; savings come from wordy
+              phrases and filler. Try a higher level
+              {data.llm.status === "not_requested"
+                ? " or a Claude rewrite"
+                : ""}
+              .
             </Message>
           )
         ) : view === "models" ? (
@@ -400,14 +547,21 @@ function CandidateReview({
           <pre
             className={cn(
               "px-4 py-4 text-[15px] leading-7 break-words whitespace-pre-wrap sm:px-6",
-              mode === "prompt" ? "font-mono text-[13px] leading-6" : "font-sans",
+              mode === "prompt"
+                ? "font-mono text-[13px] leading-6"
+                : "font-sans",
             )}
             aria-label="Optimized text"
           >
             {composed}
           </pre>
         ) : (
-          <Checks verification={verification} candidate={candidate} data={data} atBaseline={atBaseline} />
+          <Checks
+            verification={verification}
+            candidate={candidate}
+            data={data}
+            atBaseline={atBaseline}
+          />
         )}
       </div>
 
@@ -417,8 +571,16 @@ function CandidateReview({
           decision={state.decisions[selected.id] ?? "rejected"}
           position={`${selectedIndex + 1} of ${edits.length}`}
           onDecide={(d) => decide(selected.id, d)}
-          onPrev={selectedIndex > 0 ? () => setSelectedId(edits[selectedIndex - 1]!.id) : undefined}
-          onNext={selectedIndex < edits.length - 1 ? () => setSelectedId(edits[selectedIndex + 1]!.id) : undefined}
+          onPrev={
+            selectedIndex > 0
+              ? () => setSelectedId(edits[selectedIndex - 1]!.id)
+              : undefined
+          }
+          onNext={
+            selectedIndex < edits.length - 1
+              ? () => setSelectedId(edits[selectedIndex + 1]!.id)
+              : undefined
+          }
           onClose={() => setSelectedId(null)}
         />
       ) : null}
@@ -428,7 +590,9 @@ function CandidateReview({
 
 function shown(text: string) {
   // Whitespace-only edits would be invisible; draw the characters.
-  return /^\s+$/.test(text) ? text.replace(/ /g, "·").replace(/\t/g, "→").replace(/\n/g, "↵\n") : text;
+  return /^\s+$/.test(text)
+    ? text.replace(/ /g, "·").replace(/\t/g, "→").replace(/\n/g, "↵\n")
+    : text;
 }
 
 function InlineDiff({
@@ -446,11 +610,15 @@ function InlineDiff({
   onSelect: (id: string) => void;
   mono: boolean;
 }) {
-  const parts = useMemo(() => segments(original, edits, decisions), [original, edits, decisions]);
+  const parts = useMemo(
+    () => segments(original, edits, decisions),
+    [original, edits, decisions],
+  );
   const refs = useRef(new Map<string, HTMLElement>());
 
   useEffect(() => {
-    if (selectedId) refs.current.get(selectedId)?.scrollIntoView({ block: "nearest" });
+    if (selectedId)
+      refs.current.get(selectedId)?.scrollIntoView({ block: "nearest" });
   }, [selectedId]);
 
   function onKey(e: KeyboardEvent, id: string) {
@@ -491,18 +659,26 @@ function InlineDiff({
             className={cn(
               "cursor-pointer rounded-[3px] outline-none focus-visible:ring-2 focus-visible:ring-accent-ring",
               isSelected && "ring-2 ring-accent/60",
-              edit.issues.length > 0 && "outline-1 outline-offset-1 outline-warning/60 outline-dashed",
+              edit.issues.length > 0 &&
+                "outline-1 outline-offset-1 outline-warning/60 outline-dashed",
             )}
           >
             {accepted ? (
               <>
                 {edit.original ? (
-                  <del className={cn("text-fg-subtle decoration-danger/60", edit.replacement && "mr-[3px]")}>
+                  <del
+                    className={cn(
+                      "text-fg-subtle decoration-danger/60",
+                      edit.replacement && "mr-[3px]",
+                    )}
+                  >
                     {shown(edit.original)}
                   </del>
                 ) : null}
                 {edit.replacement ? (
-                  <ins className="bg-success/15 text-fg no-underline">{shown(edit.replacement)}</ins>
+                  <ins className="bg-success/15 text-fg no-underline">
+                    {shown(edit.replacement)}
+                  </ins>
                 ) : null}
               </>
             ) : edit.original ? (
@@ -518,6 +694,45 @@ function InlineDiff({
         );
       })}
     </div>
+  );
+}
+
+/** Dictionary synonyms start unapplied: say how many there are and what they would save. */
+function ReviewNotice({
+  edits,
+  decisions,
+}: {
+  edits: readonly EditOut[];
+  decisions: Decisions;
+}) {
+  const review = edits.filter((e) => e.needs_review);
+  if (!review.length) return null;
+  const pending = review.filter((e) => decisions[e.id] !== "accepted");
+  const tokens = pending.reduce((sum, e) => sum + (e.tokens_saved ?? 0), 0);
+  return (
+    <p
+      className="border-b border-border bg-surface px-4 py-2 text-[12px] text-fg-muted sm:px-6"
+      role="note"
+    >
+      {review.length} dictionary {review.length === 1 ? "synonym" : "synonyms"}{" "}
+      suggested
+      {pending.length ? (
+        <>
+          {" "}
+          · {pending.length} not applied yet
+          {tokens ? (
+            <span className="font-mono text-success tabular-nums">
+              {" "}
+              (−{tokens} tokens)
+            </span>
+          ) : null}
+          . A synonym can fit one sentence and not another, so check each one
+          and accept it if it keeps your meaning.
+        </>
+      ) : (
+        " · all accepted."
+      )}
+    </p>
   );
 }
 
@@ -539,25 +754,42 @@ function EditCard({
   onClose: () => void;
 }) {
   return (
-    <div className="border-t border-border bg-surface px-4 py-3 sm:px-6" role="region" aria-label="Selected edit">
+    <div
+      className="border-t border-border bg-surface px-4 py-3 sm:px-6"
+      role="region"
+      aria-label="Selected edit"
+    >
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0">
           <div className="flex flex-wrap items-center gap-2 text-[12px]">
             <Badge>{edit.category_label}</Badge>
-            {edit.level ? <span className="text-fg-subtle">{edit.level}</span> : null}
+            {edit.needs_review ? (
+              <Badge tone="warning">Check meaning</Badge>
+            ) : null}
+            {edit.level ? (
+              <span className="text-fg-subtle">{edit.level}</span>
+            ) : null}
             <span className="text-fg-subtle">{position}</span>
             {edit.tokens_saved != null ? (
-              <span className="font-mono text-success tabular-nums" title="Measured on the surrounding sentence">
-                −{edit.tokens_saved} {edit.tokens_saved === 1 ? "token" : "tokens"}
+              <span
+                className="font-mono text-success tabular-nums"
+                title="Measured on the surrounding sentence"
+              >
+                −{edit.tokens_saved}{" "}
+                {edit.tokens_saved === 1 ? "token" : "tokens"}
               </span>
             ) : (
               <span className="text-fg-subtle">savings not measured</span>
             )}
           </div>
           <p className="mt-1.5 text-[13px] break-words">
-            <span className="text-fg-muted line-through">{shown(edit.original) || "∅"}</span>
+            <span className="text-fg-muted line-through">
+              {shown(edit.original) || "∅"}
+            </span>
             <span className="mx-1.5 text-fg-subtle">→</span>
-            <span className="text-fg">{shown(edit.replacement) || "(removed)"}</span>
+            <span className="text-fg">
+              {shown(edit.replacement) || "(removed)"}
+            </span>
           </p>
           <p className="mt-1 text-[12px] text-fg-muted">{edit.reason}</p>
           {edit.issues.map((issue) => (
@@ -566,15 +798,30 @@ function EditCard({
             </p>
           ))}
         </div>
-        <Button size="sm" variant="ghost" onClick={onClose} aria-label="Close edit details">
+        <Button
+          size="sm"
+          variant="ghost"
+          onClick={onClose}
+          aria-label="Close edit details"
+        >
           ✕
         </Button>
       </div>
       <div className="mt-2.5 flex items-center gap-1.5">
-        <Button size="sm" variant={decision === "accepted" ? "primary" : "secondary"} onClick={() => onDecide("accepted")} aria-pressed={decision === "accepted"}>
+        <Button
+          size="sm"
+          variant={decision === "accepted" ? "primary" : "secondary"}
+          onClick={() => onDecide("accepted")}
+          aria-pressed={decision === "accepted"}
+        >
           Accept
         </Button>
-        <Button size="sm" variant={decision === "rejected" ? "primary" : "secondary"} onClick={() => onDecide("rejected")} aria-pressed={decision === "rejected"}>
+        <Button
+          size="sm"
+          variant={decision === "rejected" ? "primary" : "secondary"}
+          onClick={() => onDecide("rejected")}
+          aria-pressed={decision === "rejected"}
+        >
           Reject
         </Button>
         <div className="ml-auto flex gap-1.5">
@@ -603,10 +850,14 @@ function Checks({
 }) {
   return (
     <div className="px-4 py-4 sm:px-6">
-      <h3 className="text-[11px] font-medium tracking-wide text-fg-subtle uppercase">Critical information</h3>
+      <h3 className="text-[11px] font-medium tracking-wide text-fg-subtle uppercase">
+        Critical information
+      </h3>
       {verification ? (
         <>
-          <p className="mt-2 text-[12px] text-fg-muted">{verification.disclaimer}</p>
+          <p className="mt-2 text-[12px] text-fg-muted">
+            {verification.disclaimer}
+          </p>
           {verification.checks.length ? (
             <table className="mt-3 w-full text-[13px]">
               <thead>
@@ -619,16 +870,40 @@ function Checks({
               </thead>
               <tbody>
                 {verification.checks.map((c) => (
-                  <tr key={c.category} className="border-t border-border align-top">
+                  <tr
+                    key={c.category}
+                    className="border-t border-border align-top"
+                  >
                     <td className="py-1.5">{c.label}</td>
-                    <td className="py-1.5 text-right font-mono tabular-nums">{c.original_count}</td>
-                    <td className="py-1.5 text-right font-mono tabular-nums">{c.optimized_count}</td>
+                    <td className="py-1.5 text-right font-mono tabular-nums">
+                      {c.original_count}
+                    </td>
+                    <td className="py-1.5 text-right font-mono tabular-nums">
+                      {c.optimized_count}
+                    </td>
                     <td className="py-1.5 pl-3">
-                      <span className={c.status === "passed" ? "text-success" : c.status === "warning" ? "text-warning" : "text-danger"}>
+                      <span
+                        className={
+                          c.status === "passed"
+                            ? "text-success"
+                            : c.status === "warning"
+                              ? "text-warning"
+                              : "text-danger"
+                        }
+                      >
                         {c.status}
                       </span>
-                      {[...c.missing.map((v) => `removed “${v}”`), ...c.added.map((v) => `added “${v}”`), ...(c.status !== "passed" ? c.fewer.map((v) => `fewer “${v}”`) : [])].map((t) => (
-                        <span key={t} className="block text-[12px] break-words text-fg-muted">
+                      {[
+                        ...c.missing.map((v) => `removed “${v}”`),
+                        ...c.added.map((v) => `added “${v}”`),
+                        ...(c.status !== "passed"
+                          ? c.fewer.map((v) => `fewer “${v}”`)
+                          : []),
+                      ].map((t) => (
+                        <span
+                          key={t}
+                          className="block text-[12px] break-words text-fg-muted"
+                        >
                           {t}
                         </span>
                       ))}
@@ -638,7 +913,9 @@ function Checks({
               </tbody>
             </table>
           ) : (
-            <p className="mt-3 text-[13px] text-fg-muted">No negations, numbers, names or other critical items were found.</p>
+            <p className="mt-3 text-[13px] text-fg-muted">
+              No negations, numbers, names or other critical items were found.
+            </p>
           )}
         </>
       ) : (
@@ -647,16 +924,25 @@ function Checks({
         </p>
       )}
 
-      <h3 className="mt-6 text-[11px] font-medium tracking-wide text-fg-subtle uppercase">Meaning review by Claude</h3>
+      <h3 className="mt-6 text-[11px] font-medium tracking-wide text-fg-subtle uppercase">
+        Meaning review by Claude
+      </h3>
       {candidate.review ? (
         <div className="mt-2 text-[13px]">
-          <p className={candidate.review.equivalent ? "text-success" : "text-danger"}>
-            {candidate.review.equivalent ? "No change in meaning found." : "Claude found changes in meaning:"}
+          <p
+            className={
+              candidate.review.equivalent ? "text-success" : "text-danger"
+            }
+          >
+            {candidate.review.equivalent
+              ? "No change in meaning found."
+              : "Claude found changes in meaning:"}
           </p>
           <ul className="mt-2 space-y-2">
             {candidate.review.issues.map((i, n) => (
               <li key={n} className="text-[12px] text-fg-muted">
-                <Badge>{i.kind}</Badge> <span className="text-fg">{i.explanation}</span>
+                <Badge>{i.kind}</Badge>{" "}
+                <span className="text-fg">{i.explanation}</span>
                 <span className="block">
                   “{i.original}” → “{i.rewritten}”
                 </span>
@@ -664,9 +950,13 @@ function Checks({
             ))}
           </ul>
           {!atBaseline ? (
-            <p className="mt-2 text-[12px] text-fg-subtle">This review covers the suggested result, not your changes to it.</p>
+            <p className="mt-2 text-[12px] text-fg-subtle">
+              This review covers the suggested result, not your changes to it.
+            </p>
           ) : null}
-          <p className="mt-2 text-[12px] text-fg-subtle">Reviewed by {candidate.review.model}.</p>
+          <p className="mt-2 text-[12px] text-fg-subtle">
+            Reviewed by {candidate.review.model}.
+          </p>
         </div>
       ) : (
         <p className="mt-2 text-[13px] text-fg-muted">
