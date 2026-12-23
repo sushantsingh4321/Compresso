@@ -20,11 +20,18 @@
 - Bearer requests carry no cookie, so the Origin check does not apply to them; CORS is not enabled.
 - Revocation and expiry take effect on the next request.
 
+## Deployment (Phase 7)
+- TLS 1.2+/1.3 at the ALB, HTTP redirected; HSTS from both web and API.
+- Database and cache in private subnets, encrypted at rest with a customer KMS key and in transit (`rds.force_ssl`, Valkey TLS).
+- Secrets in Secrets Manager; generated secrets never enter Terraform state.
+- Tasks run as non-root with no AWS permissions; GitHub deploys use OIDC with a role limited to one environment.
+- Security and load testing: `docs/deployment/testing.md`.
+
 ## Known limitations (tracked)
 | Limitation | Planned fix |
 | --- | --- |
-| Rate limiters (including per-API-key limits) are in-memory: correct for one API process only. | Shared (Redis) backend before running >1 replica (Phase 7). |
-| Per-IP limits trust `X-Forwarded-For`, which the Next.js rewrite passes through if the client sets it, so per-IP signup limits can be bypassed. Per-account login limits cannot. | Configure the trusted proxy chain (CloudFront → ALB → web → API) and derive the client IP from the rightmost trusted hop (Phase 7). |
+| Rate limiters fail open if Redis is unreachable (logged), so a cache outage removes per-minute limits; monthly quotas in PostgreSQL still apply. Without `COMPRESSO_REDIS_URL` limits are per process. | Alarm on the `rate_limit_redis_unavailable` log event. |
+| In local development the Next.js rewrite passes a client-set `X-Forwarded-For` through. On AWS the ALB sends `/api/*` straight to the API and only the VPC CIDR is trusted (`FORWARDED_ALLOW_IPS`), so the client IP comes from the ALB. | Resolved for the AWS deployment (Phase 7). |
 | Email verification and password reset not implemented (no outgoing email). Duplicate-email signup returns 409 (reveals that an account exists). OAuth sign-in is implemented (Phase 4) but untested against the real providers. | With an email-sending service, a verification flow replacing the 409. |
-| No Content-Security-Policy yet. | Add nonce-based CSP once third-party scripts are known (Phase 7). |
-| Expired session rows are not purged; retention deletes saved results on read, not on a schedule. | Scheduled cleanup jobs once background workers exist. |
+| The web CSP allows `'unsafe-inline'` scripts because Next.js inlines hydration data; other directives are strict. | Nonce-based CSP (needs dynamic rendering of every page). |
+| — | Expired sessions, retention-expired results and old API usage are purged daily by `scripts.maintenance` (Phase 7). |

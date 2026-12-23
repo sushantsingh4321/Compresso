@@ -76,11 +76,12 @@ An OAuth identity whose email matches an existing account is refused with
 compromised or misconfigured provider account therefore cannot take over a password
 account. Details: `workspace-data.md`.
 
-### ADR-011 — Retention is enforced on read until there is a worker
+### ADR-011 — Retention is enforced on read and by a scheduled purge
 Results past the workspace's retention period are deleted when the setting changes and on
-every read path that could show them (history, a result, privacy settings, export). They
-are never displayed after expiry. A scheduled purge replaces this once background workers
-exist.
+every read path that could show them (history, a result, privacy settings, export), so
+they are never displayed after expiry. Since Phase 7, `scripts.maintenance` also deletes
+them (with expired sessions and old API usage) daily as a scheduled ECS task, so expired
+rows don't wait for the next read.
 
 ### ADR-012 — API keys reuse the product endpoints, not a separate API
 The endpoints that analyse, optimize, verify and compare accept either a session or an
@@ -96,6 +97,13 @@ integration needs a provider account and prices, which are business decisions no
 made. The UI says payments are not set up and plans are changed by an administrator,
 instead of showing prices or an upgrade button that does nothing. Details:
 `plans-and-admin.md`.
+
+### ADR-014 — One Terraform root per environment, deploys outside Terraform
+`infrastructure/terraform` is applied once per environment (separate state keys) and owns
+the long-lived resources. ECS services ignore task-definition changes, and each deploy
+registers new revisions and runs migrations first (`infrastructure/aws/deploy.sh`), so a
+deploy never needs Terraform credentials or state access. Generated secrets use ephemeral
+values and write-only arguments and never enter state. Details: `docs/deployment/`.
 
 ## Data model (Phase 0)
 

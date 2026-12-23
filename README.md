@@ -11,7 +11,9 @@ need to, and rewrites them only when the meaning is verified to survive.
 > saved projects, retention/export/account deletion, Google and GitHub sign-in) and Phase 5
 > (API keys, the [public API](docs/api/public-api.md), usage) and Phase 6 (plan limits with
 > monthly metering, administration with an audit log) are built. Billing is not: there are
-> no prices or payments, and an administrator assigns plans.
+> no prices or payments, and an administrator assigns plans. Phase 7 adds AWS
+> infrastructure as Terraform, CI/CD and security/load testing; it passes validation but
+> has **not been applied to an AWS account yet** ([deployment](docs/deployment/README.md)).
 > Provider sign-in needs `COMPRESSO_OAUTH_*` credentials; without them it is shown as not configured.
 > Claude rewrites and meaning review need `COMPRESSO_ANTHROPIC_API_KEY`; without it the UI
 > labels them as not configured. Later phases are **not built yet**, and the UI says so wherever they would appear. See
