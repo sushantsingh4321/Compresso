@@ -16,8 +16,8 @@ export const ROADMAP: readonly Phase[] = [
   { phase: 1, title: "Tokenization engine and token microscope", status: "done" },
   { phase: 2, title: "Text and prompt optimization with semantic verification", status: "done" },
   { phase: 3, title: "Multi-model comparison, cost calculator and history", status: "done" },
-  { phase: 4, title: "Documents, OAuth sign-in, saved projects and privacy controls", status: "active" },
-  { phase: 5, title: "Developer platform: API keys, public API, usage", status: "planned" },
+  { phase: 4, title: "Documents, OAuth sign-in, saved projects and privacy controls", status: "done" },
+  { phase: 5, title: "Developer platform: API keys, public API, usage", status: "active" },
   { phase: 6, title: "Plans, metering and administration", status: "planned" },
   { phase: 7, title: "Production deployment on AWS", status: "planned" },
 ] as const;

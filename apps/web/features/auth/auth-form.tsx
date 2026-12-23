@@ -8,6 +8,7 @@ import { useForm } from "react-hook-form";
 import { z } from "zod";
 
 import { Button } from "@/components/ui/button";
+import { OAuthButtons } from "@/features/account/oauth-buttons";
 import { TextField } from "@/components/ui/field";
 import { ApiError } from "@/lib/api";
 
@@ -63,6 +64,7 @@ export function LoginForm() {
 
   return (
     <form onSubmit={onSubmit} noValidate className="flex flex-col gap-4">
+      <OAuthButtons />
       <FormError error={login.error} />
       <TextField label="Email" type="email" autoComplete="email" autoFocus error={form.formState.errors.email?.message} {...form.register("email")} />
       <TextField label="Password" type="password" autoComplete="current-password" error={form.formState.errors.password?.message} {...form.register("password")} />
@@ -100,6 +102,7 @@ export function SignupForm() {
 
   return (
     <form onSubmit={onSubmit} noValidate className="flex flex-col gap-4">
+      <OAuthButtons />
       <FormError error={signup.error} />
       <TextField label="Name (optional)" autoComplete="name" autoFocus error={form.formState.errors.display_name?.message} {...form.register("display_name")} />
       <TextField label="Email" type="email" autoComplete="email" error={form.formState.errors.email?.message} {...form.register("email")} />

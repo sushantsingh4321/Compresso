@@ -7,10 +7,12 @@ import { api } from "@/lib/api";
 
 export const HISTORY_PAGE_SIZE = 25;
 
-export function useHistory(page: number) {
+export function useHistory(page: number, projectId?: string) {
+  const project = projectId ? `&project_id=${encodeURIComponent(projectId)}` : "";
   return useQuery({
-    queryKey: ["history", "list", page],
-    queryFn: () => api<RunListOut>(`/history?limit=${HISTORY_PAGE_SIZE}&offset=${page * HISTORY_PAGE_SIZE}`),
+    queryKey: ["history", "list", page, projectId ?? null],
+    queryFn: () =>
+      api<RunListOut>(`/history?limit=${HISTORY_PAGE_SIZE}&offset=${page * HISTORY_PAGE_SIZE}${project}`),
     placeholderData: (prev) => prev,
   });
 }

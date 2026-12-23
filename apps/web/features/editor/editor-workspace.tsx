@@ -6,6 +6,7 @@ import { useEffect, useId, useMemo, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Segmented } from "@/components/ui/segmented";
 import { Spinner } from "@/components/ui/spinner";
+import { UploadButton, type DocumentOut } from "@/features/documents/upload";
 import { optimize, useCapabilities } from "@/features/optimize/api";
 import { OptimizedPanel, type OptimizeResult } from "@/features/optimize/optimized-panel";
 import { useAnalysis, useModels } from "@/features/tokens/api";
@@ -81,6 +82,7 @@ export function EditorWorkspace({ initialMode }: { initialMode?: OptimizationMod
   const [highlightState, setHighlight] = useState<{ key: string; ranges: Range[]; for: string } | null>(null);
   const [consentFor, setConsentFor] = useState<string | null>(null);
   const [useLlm, setUseLlm] = useState(false);
+  const [loadedDoc, setLoadedDoc] = useState<{ doc: DocumentOut; text: string } | null>(null);
   const [result, setResult] = useState<(OptimizeResult & { key: string }) | null>(null);
   const runId = useRef(0);
   const inputId = useId();
@@ -248,6 +250,14 @@ export function EditorWorkspace({ initialMode }: { initialMode?: OptimizationMod
         ) : (
           <Spinner className="mb-2 size-4 text-fg-subtle" />
         )}
+        <UploadButton
+          onLoaded={(doc) => {
+            setOriginal(doc.text);
+            setLoadedDoc({ doc, text: doc.text });
+            setLeft("edit");
+            setMobile("edit");
+          }}
+        />
         <div className="ml-auto flex items-center gap-4">
           <label
             className={cn(
@@ -286,6 +296,19 @@ export function EditorWorkspace({ initialMode }: { initialMode?: OptimizationMod
           </Button>
         </div>
       </div>
+
+      {loadedDoc && loadedDoc.text === original ? (
+        <div role="status" className="border-b border-border px-4 py-2 text-[12px] text-fg-muted sm:px-6">
+          <span className="text-fg">{loadedDoc.doc.filename}</span> · {loadedDoc.doc.format.toUpperCase()}
+          {loadedDoc.doc.pages != null ? ` · ${loadedDoc.doc.pages} pages` : ""} ·{" "}
+          {loadedDoc.doc.characters.toLocaleString()} characters · not stored
+          {loadedDoc.doc.warnings.map((w) => (
+            <span key={w} className="block text-warning">
+              {w}
+            </span>
+          ))}
+        </div>
+      ) : null}
 
       {/* Mobile pane switcher */}
       <div className="lg:hidden">

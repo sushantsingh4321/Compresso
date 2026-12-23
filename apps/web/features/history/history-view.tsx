@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/button";
 import { Spinner } from "@/components/ui/spinner";
 import { useEditor } from "@/features/editor/store";
 import { formatPct, formatUsd } from "@/features/pricing/cost";
+import { useAssignProject, useProjects } from "@/features/projects/api";
 import { CountKindBadge } from "@/features/tokens/count-kind";
 import { ApiError } from "@/lib/api";
 import { cn } from "@/lib/cn";
@@ -28,11 +29,11 @@ function Tokens({ run }: { run: RunSummaryOut }) {
   );
 }
 
-export function HistoryView() {
+export function HistoryView({ projectId }: { projectId?: string } = {}) {
   const [page, setPage] = useState(0);
   const [selected, setSelected] = useState<string | null>(null);
   const [confirmAll, setConfirmAll] = useState(false);
-  const list = useHistory(page);
+  const list = useHistory(page, projectId);
   const deleteAll = useDeleteAll();
   const total = list.data?.total ?? 0;
   const pages = Math.max(1, Math.ceil(total / HISTORY_PAGE_SIZE));
@@ -48,6 +49,14 @@ export function HistoryView() {
     return (
       <p className="p-6 text-sm text-danger">
         {list.error instanceof ApiError ? list.error.message : "Couldn't load history."}
+      </p>
+    );
+  }
+  if (total === 0 && projectId) {
+    return (
+      <p className="mx-6 my-8 max-w-xl text-sm leading-relaxed text-fg-muted">
+        No saved results in this project yet. Open a result in History and choose this project under{" "}
+        <span className="font-medium text-fg">Project</span>.
       </p>
     );
   }
@@ -71,7 +80,7 @@ export function HistoryView() {
           <span>
             {total.toLocaleString()} saved {total === 1 ? "result" : "results"}
           </span>
-          {confirmAll ? (
+          {projectId ? null : confirmAll ? (
             <span className="flex items-center gap-1.5">
               <Button size="sm" variant="danger" loading={deleteAll.isPending} onClick={() => deleteAll.mutate(undefined, { onSuccess: () => { setConfirmAll(false); setSelected(null); setPage(0); } })}>
                 Delete all {total}
@@ -137,6 +146,8 @@ export function HistoryView() {
 function RunDetail({ id, onDeleted }: { id: string; onDeleted: () => void }) {
   const run = useRun(id);
   const remove = useDeleteRun();
+  const projects = useProjects();
+  const assign = useAssignProject();
   const router = useRouter();
   const { setOriginal, setMode } = useEditor();
 
@@ -195,6 +206,25 @@ function RunDetail({ id, onDeleted }: { id: string; onDeleted: () => void }) {
           <dd className="mt-0.5">{formatWhen(r.created_at)}</dd>
         </div>
       </dl>
+      {projects.data && projects.data.items.length > 0 ? (
+        <label className="mt-4 flex items-center gap-2 text-[13px] text-fg-muted">
+          Project
+          <select
+            value={r.project_id ?? ""}
+            disabled={assign.isPending}
+            onChange={(e) => assign.mutate({ runId: r.id, projectId: e.target.value || null })}
+            className="h-8 rounded-md border border-border bg-surface px-2 text-[13px] text-fg"
+          >
+            <option value="">None</option>
+            {projects.data.items.map((p) => (
+              <option key={p.id} value={p.id}>
+                {p.name}
+              </option>
+            ))}
+          </select>
+          {assign.isError ? <span className="text-danger">Couldn&apos;t move it. Try again.</span> : null}
+        </label>
+      ) : null}
       <div className="mt-5 flex flex-wrap gap-2">
         <Button size="sm" variant="secondary" onClick={() => open(r.optimized_text)}>
           Open result in editor
