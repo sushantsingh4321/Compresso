@@ -1,8 +1,8 @@
 """Fixed-window rate limiter.
 
 The in-memory backend is correct for a single API process only. It is used for the
-authentication endpoints in Phase 0; a Redis backend replaces it before running more
-than one API replica (Phase 5, developer platform).
+authentication, analysis, optimization and API-key limits. A shared backend (Redis)
+replaces it before running more than one API replica (Phase 7, deployment).
 """
 
 from __future__ import annotations

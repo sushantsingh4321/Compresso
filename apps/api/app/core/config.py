@@ -12,6 +12,10 @@ from pydantic_settings import BaseSettings, NoDecode, SettingsConfigDict
 Environment = Literal["development", "test", "staging", "production"]
 
 
+#: Every versioned endpoint lives under this path.
+API_V1_PREFIX = "/api/v1"
+
+
 class Settings(BaseSettings):
     model_config = SettingsConfigDict(
         env_prefix="COMPRESSO_",
@@ -69,6 +73,11 @@ class Settings(BaseSettings):
     oauth_google_client_secret: SecretStr | None = None
     oauth_github_client_id: str | None = None
     oauth_github_client_secret: SecretStr | None = None
+
+    # Developer API keys (Authorization: Bearer cmp_...).
+    api_key_rate_limit_per_minute: int = 60
+    api_keys_per_workspace: int = 25
+    api_usage_retention_days: int = 90
 
     auth_rate_limit_attempts: int = 10
     auth_rate_limit_window_seconds: int = 300
