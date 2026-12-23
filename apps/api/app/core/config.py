@@ -58,6 +58,18 @@ class Settings(BaseSettings):
     optimizer_llm_max_chars: int = 20_000
     llm_rate_limit_per_minute: int = 10
 
+    # Uploaded documents are read in memory for their text and never stored.
+    document_max_bytes: int = 5 * 1024 * 1024
+
+    # The web app's public URL. OAuth callbacks return through its /api rewrite,
+    # so the session cookie is first-party.
+    public_web_url: str = "http://localhost:3000"
+    # OAuth sign-in. A provider is offered only when both its values are set.
+    oauth_google_client_id: str | None = None
+    oauth_google_client_secret: SecretStr | None = None
+    oauth_github_client_id: str | None = None
+    oauth_github_client_secret: SecretStr | None = None
+
     auth_rate_limit_attempts: int = 10
     auth_rate_limit_window_seconds: int = 300
 
