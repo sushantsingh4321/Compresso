@@ -12,7 +12,7 @@ export const NAV: readonly NavItem[] = [
   { href: "/workspace/prompt", label: "Prompt Optimization" },
   { href: "/workspace/history", label: "History" },
   { href: "/workspace/projects", label: "Saved Projects" },
-  { href: "/workspace/developer", label: "Developer API", phase: 5 },
+  { href: "/workspace/developer", label: "Developer API" },
   { href: "/workspace/settings", label: "Settings" },
 ] as const;
 
