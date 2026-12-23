@@ -74,3 +74,13 @@ Phase 4 adds documents, projects, privacy controls and provider sign-in:
 | `GET /api/v1/auth/oauth/{provider}/callback` | public | Provider redirect target. Signs in, creates an account, or (when signed in) links the identity, then redirects to `next`; on failure redirects to `/login` or `/workspace/settings` with `oauth_error=<code>`. |
 | `GET /api/v1/auth/oauth/linked` | signed in | Linked providers and whether a password is set. |
 | `DELETE /api/v1/auth/oauth/{provider}` | signed in | Unlink a provider; 409 `last_sign_in_method` if it is the only way to sign in. |
+
+Phase 5 adds API keys and usage. Calling with a key is described in
+[public-api.md](public-api.md).
+
+| Endpoint | Auth | Purpose |
+|---|---|---|
+| `GET /api/v1/developer/keys` | signed in (session only) | Keys in the personal workspace: name, prefix, status (`active`/`expired`/`revoked`), created, last used, expiry. Never the secret. |
+| `POST /api/v1/developer/keys` | signed in (session only) | Create a key (`name`, optional `expires_in_days`). The response's `secret` is the only time the full key is returned. 409 `too_many_keys` above `COMPRESSO_API_KEYS_PER_WORKSPACE` active keys. |
+| `POST /api/v1/developer/keys/{id}/revoke` | signed in (session only) | Revoke immediately. |
+| `GET /api/v1/developer/usage?days=` | signed in (session only) | Requests made with the workspace's keys over 1–90 UTC days: totals, errors, rate-limited, per day, per endpoint (with average duration) and per key. |

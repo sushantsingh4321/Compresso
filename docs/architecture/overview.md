@@ -82,6 +82,14 @@ every read path that could show them (history, a result, privacy settings, expor
 are never displayed after expiry. A scheduled purge replaces this once background workers
 exist.
 
+### ADR-012 — API keys reuse the product endpoints, not a separate API
+The endpoints that analyse, optimize, verify and compare accept either a session or an
+API key through one `Principal` dependency, so the web app and the public API cannot drift.
+Everything that manages the account (keys, usage, history, projects, privacy) stays
+session-only, so a leaked key cannot create keys, read saved texts or delete the account.
+Usage is recorded by an ASGI middleware after the response and holds metadata only.
+Details: `docs/api/public-api.md`.
+
 ## Data model (Phase 0)
 
 | Table | Purpose |
@@ -90,6 +98,8 @@ exist.
 | `oauth_accounts` | Google/GitHub identities (unique `provider + provider_user_id`), linked by OAuth sign-in |
 | `workspaces` | One `personal` workspace created at signup; `history_retention_days` (null = keep) |
 | `projects` | Named groups of saved results, unique name per workspace (Phase 4) |
+| `api_keys` | Developer keys: HMAC of the secret, display prefix, expiry, last use, revocation (Phase 5) |
+| `api_usage` | One metadata row per API-key request (method, route, status, duration, size); 90-day retention (Phase 5) |
 | `optimization_runs` | Saved results with server-recounted tokens (Phase 3); nullable `project_id` (`SET NULL`) |
 | `user_sessions` | Hashed browser-session tokens with expiry and revocation |
 

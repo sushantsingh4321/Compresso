@@ -14,10 +14,16 @@
 - Rate limiting on signup (per IP) and login (per IP and per account).
 - Staging/production refuse to start with the development session secret.
 
+## API keys (Phase 5)
+- Keys carry 256 bits of randomness; only an HMAC-SHA256 keyed with the server secret is stored, plus a 10-character display prefix.
+- Keys authenticate only the analysis/optimization/verification/comparison endpoints; account management requires a session.
+- Bearer requests carry no cookie, so the Origin check does not apply to them; CORS is not enabled.
+- Revocation and expiry take effect on the next request.
+
 ## Known limitations (tracked)
 | Limitation | Planned fix |
 | --- | --- |
-| Rate limiter is in-memory: correct for one API process only. | Redis backend before running >1 replica (Phase 5). |
+| Rate limiters (including per-API-key limits) are in-memory: correct for one API process only. | Shared (Redis) backend before running >1 replica (Phase 7). |
 | Per-IP limits trust `X-Forwarded-For`, which the Next.js rewrite passes through if the client sets it, so per-IP signup limits can be bypassed. Per-account login limits cannot. | Configure the trusted proxy chain (CloudFront → ALB → web → API) and derive the client IP from the rightmost trusted hop (Phase 7). |
 | Email verification and password reset not implemented (no outgoing email). Duplicate-email signup returns 409 (reveals that an account exists). OAuth sign-in is implemented (Phase 4) but untested against the real providers. | With an email-sending service, a verification flow replacing the 409. |
 | No Content-Security-Policy yet. | Add nonce-based CSP once third-party scripts are known (Phase 7). |
