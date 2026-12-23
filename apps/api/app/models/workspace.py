@@ -4,7 +4,7 @@ import enum
 import uuid
 from typing import TYPE_CHECKING
 
-from sqlalchemy import Enum, ForeignKey, String, Uuid
+from sqlalchemy import Enum, ForeignKey, Integer, String, Uuid
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.core.db import Base
@@ -30,5 +30,8 @@ class Workspace(UUIDPrimaryKey, Timestamps, Base):
         Enum(WorkspaceType, name="workspace_type", values_callable=lambda e: [m.value for m in e]),
         default=WorkspaceType.PERSONAL,
     )
+
+    #: Saved results older than this many days are deleted. Null keeps them until deleted.
+    history_retention_days: Mapped[int | None] = mapped_column(Integer)
 
     owner: Mapped[User] = relationship(back_populates="workspaces")
