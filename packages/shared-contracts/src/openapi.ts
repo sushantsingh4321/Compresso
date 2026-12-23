@@ -94,6 +94,29 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/compare": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Compare
+         * @description Count a text (and optionally its rewrite) with each model's own tokenizer.
+         *
+         *     Counts from different tokenizers are different units; each row also carries the
+         *     input cost at that model's listed price, which is comparable across models.
+         */
+        post: operations["compare_api_v1_compare_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/health/live": {
         parameters: {
             query?: never;
@@ -129,6 +152,72 @@ export interface paths {
         put?: never;
         post?: never;
         delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/history": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Runs
+         * @description Saved results in the personal workspace, newest first, without the full texts.
+         */
+        get: operations["list_runs_api_v1_history_get"];
+        put?: never;
+        /**
+         * Save Run
+         * @description Save an optimization result. The server recounts tokens and re-runs the checks.
+         */
+        post: operations["save_run_api_v1_history_post"];
+        /**
+         * Delete All
+         * @description Delete every saved result in the personal workspace.
+         */
+        delete: operations["delete_all_api_v1_history_delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/history/summary": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * History Summary
+         * @description Totals across saved results: per model token totals, average reduction, cost saved.
+         */
+        get: operations["history_summary_api_v1_history_summary_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/history/{run_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Run */
+        get: operations["get_run_api_v1_history__run_id__get"];
+        put?: never;
+        post?: never;
+        /** Delete Run */
+        delete: operations["delete_run_api_v1_history__run_id__delete"];
         options?: never;
         head?: never;
         patch?: never;
@@ -211,6 +300,26 @@ export interface paths {
          *     the chosen model's tokenizer and the result of checking it.
          */
         post: operations["optimize_text_api_v1_optimize_text_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/pricing": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Pricing
+         * @description Official list prices per model, with source and date. Null where none is published.
+         */
+        get: operations["list_pricing_api_v1_pricing_get"];
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -328,6 +437,48 @@ export interface components {
             original_count: number;
             status: components["schemas"]["Status"];
         };
+        /** CompareOut */
+        CompareOut: {
+            /** Rows */
+            rows: components["schemas"]["CompareRow"][];
+        };
+        /** CompareRequest */
+        CompareRequest: {
+            /** Models */
+            models: string[];
+            /** Optimized */
+            optimized?: string | null;
+            /** Original */
+            original: string;
+        };
+        /** CompareRow */
+        CompareRow: {
+            count_kind: components["schemas"]["CountKind"];
+            /** Display Name */
+            display_name: string;
+            error?: components["schemas"]["ResultError"] | null;
+            /** Model Id */
+            model_id: string;
+            /** No Price Reason */
+            no_price_reason: string | null;
+            /** Optimized Input Cost */
+            optimized_input_cost?: number | null;
+            /** Optimized Tokens */
+            optimized_tokens?: number | null;
+            /** Original Input Cost */
+            original_input_cost?: number | null;
+            /** Original Tokens */
+            original_tokens?: number | null;
+            price: components["schemas"]["PriceOut"] | null;
+            provider: components["schemas"]["Provider"];
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "ok" | "unavailable" | "error";
+            /** Tokenizer Id */
+            tokenizer_id: string;
+        };
         /**
          * CountKind
          * @enum {string}
@@ -403,6 +554,23 @@ export interface components {
          * @enum {string}
          */
         FactKind: "negation" | "number" | "quantity" | "date" | "name" | "condition" | "constraint" | "format" | "url" | "email" | "code" | "placeholder" | "markup" | "quote";
+        /** HistorySummaryOut */
+        HistorySummaryOut: {
+            /** Average Reduction Pct */
+            average_reduction_pct: number | null;
+            /** By Model */
+            by_model: components["schemas"]["ModelTotalsOut"][];
+            /** Input Cost Saved */
+            input_cost_saved: number;
+            /** Last Run At */
+            last_run_at: string | null;
+            /** Measured Runs */
+            measured_runs: number;
+            /** Runs */
+            runs: number;
+            /** Runs Without Price */
+            runs_without_price: number;
+        };
         /** InsightsOut */
         InsightsOut: {
             /** Expensive Words */
@@ -499,6 +667,17 @@ export interface components {
             /** Tokenizer Id */
             tokenizer_id: string;
         };
+        /** ModelPriceOut */
+        ModelPriceOut: {
+            /** Display Name */
+            display_name: string;
+            /** Model Id */
+            model_id: string;
+            /** No Price Reason */
+            no_price_reason: string | null;
+            price: components["schemas"]["PriceOut"] | null;
+            provider: components["schemas"]["Provider"];
+        };
         /** ModelResult */
         ModelResult: {
             /**
@@ -525,6 +704,27 @@ export interface components {
             tokens?: components["schemas"]["TokenOut"][] | null;
             /** Words */
             words?: components["schemas"]["WordOut"][] | null;
+        };
+        /**
+         * ModelTotalsOut
+         * @description Totals for one model. Token totals are per model: tokenizers count differently.
+         */
+        ModelTotalsOut: {
+            count_kind: components["schemas"]["CountKind"];
+            /** Input Cost Saved */
+            input_cost_saved: number | null;
+            /** Model Id */
+            model_id: string;
+            /** Optimized Tokens */
+            optimized_tokens: number;
+            /** Original Tokens */
+            original_tokens: number;
+            /** Runs */
+            runs: number;
+            /** Tokenizer Id */
+            tokenizer_id: string;
+            /** Tokens Saved */
+            tokens_saved: number;
         };
         /** ModelsOut */
         ModelsOut: {
@@ -576,6 +776,36 @@ export interface components {
              * @default false
              */
             use_llm: boolean;
+        };
+        /**
+         * PriceOut
+         * @description USD per million text tokens, as listed by the provider.
+         */
+        PriceOut: {
+            /**
+             * Checked On
+             * Format: date
+             */
+            checked_on: string;
+            /** Input Per Mtok */
+            input_per_mtok: number;
+            /** Note */
+            note: string | null;
+            /** Output Per Mtok */
+            output_per_mtok: number;
+            /** Source */
+            source: string;
+            /** Tier Above Tokens */
+            tier_above_tokens: number | null;
+            /** Tier Input Per Mtok */
+            tier_input_per_mtok: number | null;
+            /** Tier Output Per Mtok */
+            tier_output_per_mtok: number | null;
+        };
+        /** PricingOut */
+        PricingOut: {
+            /** Models */
+            models: components["schemas"]["ModelPriceOut"][];
         };
         /**
          * Provider
@@ -638,6 +868,113 @@ export interface components {
             issues: components["schemas"]["ReviewIssueOut"][];
             /** Model */
             model: string;
+        };
+        /** RunListOut */
+        RunListOut: {
+            /** Items */
+            items: components["schemas"]["RunSummaryOut"][];
+            /** Total */
+            total: number;
+        };
+        /** RunOut */
+        RunOut: {
+            count_kind: components["schemas"]["CountKind"];
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Edits Accepted */
+            edits_accepted: number;
+            /** Edits Total */
+            edits_total: number;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Input Cost Saved */
+            input_cost_saved: number | null;
+            level: components["schemas"]["Level"];
+            mode: components["schemas"]["Mode"];
+            /** Model Id */
+            model_id: string;
+            /** Optimized Text */
+            optimized_text: string;
+            /** Optimized Tokens */
+            optimized_tokens: number | null;
+            /** Original Text */
+            original_text: string;
+            /** Original Tokens */
+            original_tokens: number | null;
+            /**
+             * Source
+             * @enum {string}
+             */
+            source: "rules" | "llm";
+            /** Title */
+            title: string;
+            /** Tokenizer Id */
+            tokenizer_id: string;
+            verdict: components["schemas"]["Status"];
+        };
+        /** RunSummaryOut */
+        RunSummaryOut: {
+            count_kind: components["schemas"]["CountKind"];
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Edits Accepted */
+            edits_accepted: number;
+            /** Edits Total */
+            edits_total: number;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Input Cost Saved */
+            input_cost_saved: number | null;
+            level: components["schemas"]["Level"];
+            mode: components["schemas"]["Mode"];
+            /** Model Id */
+            model_id: string;
+            /** Optimized Tokens */
+            optimized_tokens: number | null;
+            /** Original Tokens */
+            original_tokens: number | null;
+            /**
+             * Source
+             * @enum {string}
+             */
+            source: "rules" | "llm";
+            /** Title */
+            title: string;
+            /** Tokenizer Id */
+            tokenizer_id: string;
+            verdict: components["schemas"]["Status"];
+        };
+        /** SaveRunRequest */
+        SaveRunRequest: {
+            /** Edits Accepted */
+            edits_accepted: number;
+            /** Edits Total */
+            edits_total: number;
+            level: components["schemas"]["Level"];
+            mode: components["schemas"]["Mode"];
+            /** Model */
+            model: string;
+            /** Optimized */
+            optimized: string;
+            /** Original */
+            original: string;
+            /**
+             * Source
+             * @enum {string}
+             */
+            source: "rules" | "llm";
         };
         /** SessionOut */
         SessionOut: {
@@ -1044,6 +1381,66 @@ export interface operations {
             };
         };
     };
+    compare_api_v1_compare_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CompareRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CompareOut"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Request Entity Too Large */
+            413: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Too Many Requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
     live_api_v1_health_live_get: {
         parameters: {
             query?: never;
@@ -1089,6 +1486,313 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ReadyOut"];
+                };
+            };
+        };
+    };
+    list_runs_api_v1_history_get: {
+        parameters: {
+            query?: {
+                limit?: number;
+                offset?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RunListOut"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    save_run_api_v1_history_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SaveRunRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RunOut"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Request Entity Too Large */
+            413: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Too Many Requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    delete_all_api_v1_history_delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    history_summary_api_v1_history_summary_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HistorySummaryOut"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    get_run_api_v1_history__run_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                run_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RunOut"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    delete_run_api_v1_history__run_id__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                run_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
         };
@@ -1249,6 +1953,26 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    list_pricing_api_v1_pricing_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PricingOut"];
                 };
             };
         };

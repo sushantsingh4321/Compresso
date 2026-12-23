@@ -52,3 +52,17 @@ export type CapabilitiesOut = Schemas["CapabilitiesOut"];
 export type VerifyRequest = Schemas["VerifyRequest"];
 export type VerifyOut = Schemas["VerifyOut"];
 export type OptimizationLevel = Schemas["OptimizeRequest"]["level"];
+
+// Comparison, pricing and history (Phase 3)
+export type PricingOut = Schemas["PricingOut"];
+export type ModelPriceOut = Schemas["ModelPriceOut"];
+export type PriceOut = Schemas["PriceOut"];
+export type CompareRequest = Schemas["CompareRequest"];
+export type CompareOut = Schemas["CompareOut"];
+export type CompareRow = Schemas["CompareRow"];
+export type SaveRunRequest = Schemas["SaveRunRequest"];
+export type RunOut = Schemas["RunOut"];
+export type RunSummaryOut = Schemas["RunSummaryOut"];
+export type RunListOut = Schemas["RunListOut"];
+export type HistorySummaryOut = Schemas["HistorySummaryOut"];
+export type ModelTotalsOut = Schemas["ModelTotalsOut"];

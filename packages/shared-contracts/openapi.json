@@ -252,6 +252,175 @@
         "title": "CategoryCheckOut",
         "type": "object"
       },
+      "CompareOut": {
+        "properties": {
+          "rows": {
+            "items": {
+              "$ref": "#/components/schemas/CompareRow"
+            },
+            "title": "Rows",
+            "type": "array"
+          }
+        },
+        "required": [
+          "rows"
+        ],
+        "title": "CompareOut",
+        "type": "object"
+      },
+      "CompareRequest": {
+        "properties": {
+          "models": {
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 24,
+            "minItems": 1,
+            "title": "Models",
+            "type": "array"
+          },
+          "optimized": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Optimized"
+          },
+          "original": {
+            "minLength": 1,
+            "title": "Original",
+            "type": "string"
+          }
+        },
+        "required": [
+          "original",
+          "models"
+        ],
+        "title": "CompareRequest",
+        "type": "object"
+      },
+      "CompareRow": {
+        "properties": {
+          "count_kind": {
+            "$ref": "#/components/schemas/CountKind"
+          },
+          "display_name": {
+            "title": "Display Name",
+            "type": "string"
+          },
+          "error": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ResultError"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "model_id": {
+            "title": "Model Id",
+            "type": "string"
+          },
+          "no_price_reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "No Price Reason"
+          },
+          "optimized_input_cost": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Optimized Input Cost"
+          },
+          "optimized_tokens": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Optimized Tokens"
+          },
+          "original_input_cost": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Original Input Cost"
+          },
+          "original_tokens": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Original Tokens"
+          },
+          "price": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PriceOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "provider": {
+            "$ref": "#/components/schemas/Provider"
+          },
+          "status": {
+            "enum": [
+              "ok",
+              "unavailable",
+              "error"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "tokenizer_id": {
+            "title": "Tokenizer Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "model_id",
+          "display_name",
+          "provider",
+          "tokenizer_id",
+          "count_kind",
+          "status",
+          "price",
+          "no_price_reason"
+        ],
+        "title": "CompareRow",
+        "type": "object"
+      },
       "CountKind": {
         "enum": [
           "exact_local",
@@ -473,6 +642,67 @@
         ],
         "title": "FactKind",
         "type": "string"
+      },
+      "HistorySummaryOut": {
+        "properties": {
+          "average_reduction_pct": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Average Reduction Pct"
+          },
+          "by_model": {
+            "items": {
+              "$ref": "#/components/schemas/ModelTotalsOut"
+            },
+            "title": "By Model",
+            "type": "array"
+          },
+          "input_cost_saved": {
+            "title": "Input Cost Saved",
+            "type": "number"
+          },
+          "last_run_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Last Run At"
+          },
+          "measured_runs": {
+            "title": "Measured Runs",
+            "type": "integer"
+          },
+          "runs": {
+            "title": "Runs",
+            "type": "integer"
+          },
+          "runs_without_price": {
+            "title": "Runs Without Price",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "runs",
+          "measured_runs",
+          "average_reduction_pct",
+          "input_cost_saved",
+          "runs_without_price",
+          "by_model",
+          "last_run_at"
+        ],
+        "title": "HistorySummaryOut",
+        "type": "object"
       },
       "InsightsOut": {
         "properties": {
@@ -751,6 +981,51 @@
         "title": "ModelOut",
         "type": "object"
       },
+      "ModelPriceOut": {
+        "properties": {
+          "display_name": {
+            "title": "Display Name",
+            "type": "string"
+          },
+          "model_id": {
+            "title": "Model Id",
+            "type": "string"
+          },
+          "no_price_reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "No Price Reason"
+          },
+          "price": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PriceOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "provider": {
+            "$ref": "#/components/schemas/Provider"
+          }
+        },
+        "required": [
+          "model_id",
+          "display_name",
+          "provider",
+          "price",
+          "no_price_reason"
+        ],
+        "title": "ModelPriceOut",
+        "type": "object"
+      },
       "ModelResult": {
         "properties": {
           "boundaries_available": {
@@ -842,6 +1117,61 @@
           "count_kind"
         ],
         "title": "ModelResult",
+        "type": "object"
+      },
+      "ModelTotalsOut": {
+        "description": "Totals for one model. Token totals are per model: tokenizers count differently.",
+        "properties": {
+          "count_kind": {
+            "$ref": "#/components/schemas/CountKind"
+          },
+          "input_cost_saved": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Input Cost Saved"
+          },
+          "model_id": {
+            "title": "Model Id",
+            "type": "string"
+          },
+          "optimized_tokens": {
+            "title": "Optimized Tokens",
+            "type": "integer"
+          },
+          "original_tokens": {
+            "title": "Original Tokens",
+            "type": "integer"
+          },
+          "runs": {
+            "title": "Runs",
+            "type": "integer"
+          },
+          "tokenizer_id": {
+            "title": "Tokenizer Id",
+            "type": "string"
+          },
+          "tokens_saved": {
+            "title": "Tokens Saved",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "model_id",
+          "tokenizer_id",
+          "count_kind",
+          "runs",
+          "original_tokens",
+          "optimized_tokens",
+          "tokens_saved",
+          "input_cost_saved"
+        ],
+        "title": "ModelTotalsOut",
         "type": "object"
       },
       "ModelsOut": {
@@ -978,6 +1308,100 @@
           "model"
         ],
         "title": "OptimizeRequest",
+        "type": "object"
+      },
+      "PriceOut": {
+        "description": "USD per million text tokens, as listed by the provider.",
+        "properties": {
+          "checked_on": {
+            "format": "date",
+            "title": "Checked On",
+            "type": "string"
+          },
+          "input_per_mtok": {
+            "title": "Input Per Mtok",
+            "type": "number"
+          },
+          "note": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Note"
+          },
+          "output_per_mtok": {
+            "title": "Output Per Mtok",
+            "type": "number"
+          },
+          "source": {
+            "title": "Source",
+            "type": "string"
+          },
+          "tier_above_tokens": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Tier Above Tokens"
+          },
+          "tier_input_per_mtok": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Tier Input Per Mtok"
+          },
+          "tier_output_per_mtok": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Tier Output Per Mtok"
+          }
+        },
+        "required": [
+          "input_per_mtok",
+          "output_per_mtok",
+          "source",
+          "checked_on",
+          "note",
+          "tier_above_tokens",
+          "tier_input_per_mtok",
+          "tier_output_per_mtok"
+        ],
+        "title": "PriceOut",
+        "type": "object"
+      },
+      "PricingOut": {
+        "properties": {
+          "models": {
+            "items": {
+              "$ref": "#/components/schemas/ModelPriceOut"
+            },
+            "title": "Models",
+            "type": "array"
+          }
+        },
+        "required": [
+          "models"
+        ],
+        "title": "PricingOut",
         "type": "object"
       },
       "Provider": {
@@ -1128,6 +1552,302 @@
           "issues"
         ],
         "title": "ReviewOut",
+        "type": "object"
+      },
+      "RunListOut": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/RunSummaryOut"
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "total": {
+            "title": "Total",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "items",
+          "total"
+        ],
+        "title": "RunListOut",
+        "type": "object"
+      },
+      "RunOut": {
+        "properties": {
+          "count_kind": {
+            "$ref": "#/components/schemas/CountKind"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "edits_accepted": {
+            "title": "Edits Accepted",
+            "type": "integer"
+          },
+          "edits_total": {
+            "title": "Edits Total",
+            "type": "integer"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "input_cost_saved": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Input Cost Saved"
+          },
+          "level": {
+            "$ref": "#/components/schemas/Level"
+          },
+          "mode": {
+            "$ref": "#/components/schemas/Mode"
+          },
+          "model_id": {
+            "title": "Model Id",
+            "type": "string"
+          },
+          "optimized_text": {
+            "title": "Optimized Text",
+            "type": "string"
+          },
+          "optimized_tokens": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Optimized Tokens"
+          },
+          "original_text": {
+            "title": "Original Text",
+            "type": "string"
+          },
+          "original_tokens": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Original Tokens"
+          },
+          "source": {
+            "enum": [
+              "rules",
+              "llm"
+            ],
+            "title": "Source",
+            "type": "string"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          },
+          "tokenizer_id": {
+            "title": "Tokenizer Id",
+            "type": "string"
+          },
+          "verdict": {
+            "$ref": "#/components/schemas/Status"
+          }
+        },
+        "required": [
+          "id",
+          "created_at",
+          "title",
+          "mode",
+          "level",
+          "source",
+          "model_id",
+          "tokenizer_id",
+          "count_kind",
+          "original_tokens",
+          "optimized_tokens",
+          "edits_total",
+          "edits_accepted",
+          "verdict",
+          "input_cost_saved",
+          "original_text",
+          "optimized_text"
+        ],
+        "title": "RunOut",
+        "type": "object"
+      },
+      "RunSummaryOut": {
+        "properties": {
+          "count_kind": {
+            "$ref": "#/components/schemas/CountKind"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "edits_accepted": {
+            "title": "Edits Accepted",
+            "type": "integer"
+          },
+          "edits_total": {
+            "title": "Edits Total",
+            "type": "integer"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "input_cost_saved": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Input Cost Saved"
+          },
+          "level": {
+            "$ref": "#/components/schemas/Level"
+          },
+          "mode": {
+            "$ref": "#/components/schemas/Mode"
+          },
+          "model_id": {
+            "title": "Model Id",
+            "type": "string"
+          },
+          "optimized_tokens": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Optimized Tokens"
+          },
+          "original_tokens": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Original Tokens"
+          },
+          "source": {
+            "enum": [
+              "rules",
+              "llm"
+            ],
+            "title": "Source",
+            "type": "string"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          },
+          "tokenizer_id": {
+            "title": "Tokenizer Id",
+            "type": "string"
+          },
+          "verdict": {
+            "$ref": "#/components/schemas/Status"
+          }
+        },
+        "required": [
+          "id",
+          "created_at",
+          "title",
+          "mode",
+          "level",
+          "source",
+          "model_id",
+          "tokenizer_id",
+          "count_kind",
+          "original_tokens",
+          "optimized_tokens",
+          "edits_total",
+          "edits_accepted",
+          "verdict",
+          "input_cost_saved"
+        ],
+        "title": "RunSummaryOut",
+        "type": "object"
+      },
+      "SaveRunRequest": {
+        "properties": {
+          "edits_accepted": {
+            "minimum": 0.0,
+            "title": "Edits Accepted",
+            "type": "integer"
+          },
+          "edits_total": {
+            "minimum": 0.0,
+            "title": "Edits Total",
+            "type": "integer"
+          },
+          "level": {
+            "$ref": "#/components/schemas/Level"
+          },
+          "mode": {
+            "$ref": "#/components/schemas/Mode"
+          },
+          "model": {
+            "title": "Model",
+            "type": "string"
+          },
+          "optimized": {
+            "title": "Optimized",
+            "type": "string"
+          },
+          "original": {
+            "minLength": 1,
+            "title": "Original",
+            "type": "string"
+          },
+          "source": {
+            "enum": [
+              "rules",
+              "llm"
+            ],
+            "title": "Source",
+            "type": "string"
+          }
+        },
+        "required": [
+          "original",
+          "optimized",
+          "mode",
+          "level",
+          "model",
+          "source",
+          "edits_total",
+          "edits_accepted"
+        ],
+        "title": "SaveRunRequest",
         "type": "object"
       },
       "SessionOut": {
@@ -1863,6 +2583,78 @@
         ]
       }
     },
+    "/api/v1/compare": {
+      "post": {
+        "description": "Count a text (and optionally its rewrite) with each model's own tokenizer.\n\nCounts from different tokenizers are different units; each row also carries the\ninput cost at that model's listed price, which is comparable across models.",
+        "operationId": "compare_api_v1_compare_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CompareRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CompareOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "413": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Request Entity Too Large"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unprocessable Entity"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Too Many Requests"
+          }
+        },
+        "summary": "Compare",
+        "tags": [
+          "pricing"
+        ]
+      }
+    },
     "/api/v1/health/live": {
       "get": {
         "description": "Process is up. Does not touch dependencies.",
@@ -1914,6 +2706,375 @@
         "summary": "Ready",
         "tags": [
           "health"
+        ]
+      }
+    },
+    "/api/v1/history": {
+      "delete": {
+        "description": "Delete every saved result in the personal workspace.",
+        "operationId": "delete_all_api_v1_history_delete",
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unprocessable Entity"
+          }
+        },
+        "summary": "Delete All",
+        "tags": [
+          "history"
+        ]
+      },
+      "get": {
+        "description": "Saved results in the personal workspace, newest first, without the full texts.",
+        "operationId": "list_runs_api_v1_history_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 25,
+              "maximum": 100,
+              "minimum": 1,
+              "title": "Limit",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "offset",
+            "required": false,
+            "schema": {
+              "default": 0,
+              "minimum": 0,
+              "title": "Offset",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RunListOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unprocessable Entity"
+          }
+        },
+        "summary": "List Runs",
+        "tags": [
+          "history"
+        ]
+      },
+      "post": {
+        "description": "Save an optimization result. The server recounts tokens and re-runs the checks.",
+        "operationId": "save_run_api_v1_history_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SaveRunRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RunOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "413": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Request Entity Too Large"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unprocessable Entity"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Too Many Requests"
+          }
+        },
+        "summary": "Save Run",
+        "tags": [
+          "history"
+        ]
+      }
+    },
+    "/api/v1/history/summary": {
+      "get": {
+        "description": "Totals across saved results: per model token totals, average reduction, cost saved.",
+        "operationId": "history_summary_api_v1_history_summary_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HistorySummaryOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unprocessable Entity"
+          }
+        },
+        "summary": "History Summary",
+        "tags": [
+          "history"
+        ]
+      }
+    },
+    "/api/v1/history/{run_id}": {
+      "delete": {
+        "operationId": "delete_run_api_v1_history__run_id__delete",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "run_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Run Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unprocessable Entity"
+          }
+        },
+        "summary": "Delete Run",
+        "tags": [
+          "history"
+        ]
+      },
+      "get": {
+        "operationId": "get_run_api_v1_history__run_id__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "run_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Run Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RunOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unprocessable Entity"
+          }
+        },
+        "summary": "Get Run",
+        "tags": [
+          "history"
         ]
       }
     },
@@ -2102,6 +3263,28 @@
         "summary": "Optimize Text",
         "tags": [
           "optimization"
+        ]
+      }
+    },
+    "/api/v1/pricing": {
+      "get": {
+        "description": "Official list prices per model, with source and date. Null where none is published.",
+        "operationId": "list_pricing_api_v1_pricing_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PricingOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "List Pricing",
+        "tags": [
+          "pricing"
         ]
       }
     },
