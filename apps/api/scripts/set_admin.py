@@ -19,7 +19,7 @@ from app.modules.admin.service import record
 
 
 async def run(email: str, revoke: bool, settings: Settings) -> int:
-    db = Database(settings.database_url)
+    db = Database(settings.database_dsn)
     try:
         async with db.sessionmaker() as session:
             user = await session.scalar(select(User).where(User.email == email.strip().lower()))
