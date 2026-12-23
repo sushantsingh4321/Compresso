@@ -14,9 +14,10 @@ import { cn } from "@/lib/cn";
 import { isActive, NAV } from "./nav";
 
 function NavList({ pathname, onNavigate }: { pathname: string; onNavigate?: () => void }) {
+  const isAdmin = useSession().data?.user.is_admin ?? false;
   return (
     <ul className="flex flex-col gap-px">
-      {NAV.map((item) => {
+      {NAV.filter((item) => !item.admin || isAdmin).map((item) => {
         const active = isActive(pathname, item.href);
         return (
           <li key={item.href}>
