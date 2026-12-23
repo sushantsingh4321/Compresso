@@ -6,7 +6,7 @@ import { buttonClasses } from "@/components/ui/button";
 import { ThemeIconButton } from "@/components/ui/theme-toggle";
 import { ROADMAP } from "@/lib/roadmap";
 
-const PILLARS = [
+const PILLARS: readonly { title: string; body: string; phase: number; live?: boolean }[] = [
   {
     title: "Token microscope",
     body: "See exactly where a tokenizer splits your text — fragments, IDs and boundaries — including tokens that straddle words.",
@@ -15,13 +15,15 @@ const PILLARS = [
   },
   {
     title: "Meaning-preserving rewrites",
-    body: "Shorter alternatives are kept only when negations, numbers, names, conditions and constraints survive verification.",
+    body: "Every edit is measured with your model's tokenizer and checked: negations, numbers, names, conditions and constraints must survive. You accept or reject each one.",
     phase: 2,
+    live: true,
   },
   {
     title: "Prompt optimization",
-    body: "Remove redundant instructions while preserving roles, schemas, examples and output formats.",
+    body: "Trim request framing and wordy phrasing while leaving code, examples, schemas, tags and variables untouched.",
     phase: 2,
+    live: true,
   },
   {
     title: "Per-model accuracy",
@@ -29,7 +31,7 @@ const PILLARS = [
     phase: 1,
     live: true,
   },
-] as const;
+];
 
 export default function LandingPage() {
   return (
@@ -84,7 +86,7 @@ export default function LandingPage() {
                 <article key={p.title} className="bg-bg p-6 sm:p-8">
                   <div className="flex items-center justify-between gap-4">
                     <h3 className="font-medium">{p.title}</h3>
-                    {"live" in p ? <Badge tone="success">available</Badge> : <Badge>Phase {p.phase}</Badge>}
+                    {p.live ? <Badge tone="success">available</Badge> : <Badge>Phase {p.phase}</Badge>}
                   </div>
                   <p className="mt-3 text-sm leading-relaxed text-fg-muted">{p.body}</p>
                 </article>
