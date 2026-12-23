@@ -1,15 +1,15 @@
 import type { Metadata } from "next";
 
-import { NotYetBuilt } from "@/components/workspace/not-yet-built";
 import { PageHeader } from "@/components/workspace/page-header";
+import { ProjectsView } from "@/features/projects/projects-view";
 
 export const metadata: Metadata = { title: "Saved projects" };
 
 export default function ProjectsPage() {
   return (
-    <>
-      <PageHeader title="Saved projects" description="Group related optimizations and documents." />
-      <NotYetBuilt phase={4} what="Saved projects and document uploads" />
-    </>
+    <div className="flex h-[calc(100dvh-3rem)] flex-col lg:h-dvh">
+      <PageHeader title="Saved projects" description="Group saved results. Deleting a project keeps its results in History." />
+      <ProjectsView />
+    </div>
   );
 }

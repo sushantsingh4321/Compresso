@@ -15,7 +15,7 @@ export default function LoginPage() {
         <LoginForm />
       </Suspense>
       <p className="mt-6 text-center text-[12px] text-fg-subtle">
-        Google and GitHub sign-in and password recovery arrive in Phase 4.
+        Password recovery needs outgoing email, which is not built yet.
       </p>
     </>
   );

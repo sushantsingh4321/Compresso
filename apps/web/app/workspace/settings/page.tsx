@@ -1,8 +1,11 @@
 "use client";
 
+import { Suspense } from "react";
+
 import { Badge } from "@/components/ui/badge";
 import { ThemeToggle } from "@/components/ui/theme-toggle";
 import { PageHeader } from "@/components/workspace/page-header";
+import { PrivacyControls, SignInMethods } from "@/features/account/account-settings";
 import { useSession } from "@/features/auth/session";
 
 function Row({ label, children }: { label: string; children: React.ReactNode }) {
@@ -33,7 +36,7 @@ export default function SettingsPage() {
               {user.email_verified ? (
                 <Badge tone="success">verified</Badge>
               ) : (
-                <Badge tone="warning">unverified · verification in Phase 4</Badge>
+                <Badge tone="warning">unverified · email verification not built yet</Badge>
               )}
             </Row>
             <Row label="Workspace">{workspace.name}</Row>
@@ -52,18 +55,10 @@ export default function SettingsPage() {
             <ThemeToggle />
           </div>
         </section>
-        <section aria-labelledby="privacy" className="mt-10">
-          <h2 id="privacy" className="text-[13px] font-medium text-fg-subtle uppercase tracking-wide">
-            Privacy
-          </h2>
-          <p className="mt-3 max-w-xl text-sm leading-relaxed text-fg-muted">
-            Text you type in the editor is sent to Compresso&apos;s server to be tokenized and optimized, and is not
-            stored. Compresso stores an original and its result only when you press Save; you can delete saved results
-            one by one or all at once in History. Choosing a Claude model, comparing with Claude models or turning on
-            Claude rewrite sends the text to Anthropic, only after you ask. Account deletion and retention settings
-            arrive in Phase 4.
-          </p>
-        </section>
+        <Suspense fallback={null}>
+          <SignInMethods />
+        </Suspense>
+        <PrivacyControls email={user.email} />
       </div>
     </>
   );
