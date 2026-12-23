@@ -121,3 +121,8 @@ def install_error_handlers(app: FastAPI) -> None:
     async def _unhandled(request: Request, exc: Exception) -> JSONResponse:
         log.exception("unhandled_error", path=request.url.path)
         return _response(request, 500, "internal_error", "An unexpected error occurred.")
+
+
+class NotFound(AppError):
+    status_code = 404
+    code = "not_found"
