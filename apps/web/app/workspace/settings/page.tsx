@@ -57,8 +57,11 @@ export default function SettingsPage() {
             Privacy
           </h2>
           <p className="mt-3 max-w-xl text-sm leading-relaxed text-fg-muted">
-            Text you type in the editor is sent to Compresso&apos;s server to be tokenized and is not stored. Choosing a Claude model sends it to Anthropic for counting, only after you ask. Retention
-            settings, content deletion and account deletion arrive with saved history (Phases 3–4).
+            Text you type in the editor is sent to Compresso&apos;s server to be tokenized and optimized, and is not
+            stored. Compresso stores an original and its result only when you press Save; you can delete saved results
+            one by one or all at once in History. Choosing a Claude model, comparing with Claude models or turning on
+            Claude rewrite sends the text to Anthropic, only after you ask. Account deletion and retention settings
+            arrive in Phase 4.
           </p>
         </section>
       </div>
