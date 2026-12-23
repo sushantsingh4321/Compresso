@@ -19,7 +19,9 @@ export const ROADMAP: readonly Phase[] = [
   { phase: 4, title: "Documents, OAuth sign-in, saved projects and privacy controls", status: "done" },
   { phase: 5, title: "Developer platform: API keys, public API, usage", status: "done" },
   { phase: 6, title: "Plans, metering and administration", status: "done" },
-  { phase: 7, title: "Production deployment on AWS", status: "active" },
+  { phase: 7, title: "Deployment-ready AWS infrastructure, CI/CD, security and load testing", status: "done" },
+  { phase: 8, title: "Private beta: invitations, feedback and measured savings", status: "active" },
+  { phase: 9, title: "Public launch", status: "planned" },
 ] as const;
 
 export function phase(n: number): Phase {
