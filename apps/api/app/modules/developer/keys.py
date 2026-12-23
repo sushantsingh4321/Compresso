@@ -21,7 +21,10 @@ from app.core.rate_limit import RateLimiter
 from app.models import ApiKey, User, UserStatus, Workspace
 from app.models._mixins import as_utc, utcnow
 from app.modules.auth.deps import get_current_user
+from app.modules.auth.service import personal_workspace
 from app.modules.developer.schemas import ApiKeyOut, CreatedKeyOut, CreateKeyRequest
+from app.modules.plans.metering import consume
+from app.modules.plans.plans import Metric
 
 KEY_PREFIX = "cmp_"
 _TOUCH_INTERVAL = timedelta(minutes=1)
@@ -158,6 +161,8 @@ async def _from_key(request: Request, db: AsyncSession, raw: str, secret: str) -
     request.state.api_usage = {"key_id": key.id, "workspace_id": key.workspace_id}
     if not limiter.hit(f"key:{key.id}"):
         raise RateLimited("Too many requests for this API key. Wait a minute and try again.")
+    if workspace is not None:
+        await consume(db, workspace, Metric.API_REQUEST)
     now = utcnow()
     if key.last_used_at is None or now - as_utc(key.last_used_at) > _TOUCH_INTERVAL:
         key.last_used_at = now
@@ -182,3 +187,12 @@ async def get_principal(
 
 
 CurrentPrincipal = Annotated[Principal, Depends(get_principal)]
+
+
+async def workspace_of(db: AsyncSession, principal: Principal) -> Workspace:
+    """The workspace a request acts for: the key's, or the user's personal one."""
+    if principal.api_key is not None:
+        workspace = await db.get(Workspace, principal.api_key.workspace_id)
+        if workspace is not None:
+            return workspace
+    return await personal_workspace(db, principal.user)

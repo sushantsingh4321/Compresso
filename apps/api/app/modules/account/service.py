@@ -5,7 +5,7 @@ from __future__ import annotations
 from datetime import timedelta
 from typing import Any
 
-from sqlalchemy import delete, func, select
+from sqlalchemy import delete, func, select, update
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.errors import AppError, NotAuthenticated
@@ -13,9 +13,11 @@ from app.core.security import verify_password
 from app.models import (
     ApiKey,
     ApiUsage,
+    AuditEvent,
     OAuthAccount,
     OptimizationRun,
     Project,
+    UsageCounter,
     User,
     UserSession,
     Workspace,
@@ -93,6 +95,13 @@ async def export(db: AsyncSession, user: User) -> dict[str, Any]:
     )
     sessions = list(await db.scalars(select(UserSession).where(UserSession.user_id == user.id)))
     oauth = list(await db.scalars(select(OAuthAccount).where(OAuthAccount.user_id == user.id)))
+    counters = list(
+        await db.scalars(
+            select(UsageCounter)
+            .where(UsageCounter.workspace_id.in_(ids))
+            .order_by(UsageCounter.period, UsageCounter.metric)
+        )
+    )
     api_keys = list(await db.scalars(select(ApiKey).where(ApiKey.workspace_id.in_(ids))))
     usage_rows = int(
         await db.scalar(
@@ -129,6 +138,7 @@ async def export(db: AsyncSession, user: User) -> dict[str, Any]:
                 "id": str(w.id),
                 "name": w.name,
                 "type": str(w.workspace_type),
+                "plan": w.plan,
                 "history_retention_days": w.history_retention_days,
                 "created_at": _iso(w.created_at),
             }
@@ -158,6 +168,15 @@ async def export(db: AsyncSession, user: User) -> dict[str, Any]:
         ],
         #: Usage rows hold method, route, status, duration and size only; see /developer/usage.
         "api_usage_records": usage_rows,
+        "monthly_usage": [
+            {
+                "workspace_id": str(c.workspace_id),
+                "period": c.period,
+                "metric": c.metric,
+                "count": c.count,
+            }
+            for c in counters
+        ],
         "saved_results": [
             {
                 "id": str(r.id),
@@ -201,6 +220,10 @@ async def delete_account(db: AsyncSession, user: User, body: DeleteAccountReques
     await db.execute(delete(ApiUsage).where(ApiUsage.workspace_id.in_(ids)))
     await db.execute(delete(ApiKey).where(ApiKey.workspace_id.in_(ids)))
     await db.execute(delete(ApiKey).where(ApiKey.created_by == user.id))
+    await db.execute(delete(UsageCounter).where(UsageCounter.workspace_id.in_(ids)))
+    await db.execute(
+        update(AuditEvent).where(AuditEvent.actor_user_id == user.id).values(actor_user_id=None)
+    )
     await db.execute(delete(Project).where(Project.workspace_id.in_(ids)))
     await db.execute(delete(Workspace).where(Workspace.id.in_(ids)))
     await db.execute(delete(UserSession).where(UserSession.user_id == user.id))
