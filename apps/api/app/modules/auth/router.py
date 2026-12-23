@@ -32,9 +32,9 @@ def _client_ip(request: Request) -> str:
     return request.client.host if request.client else "unknown"
 
 
-def _check_rate(request: Request, key: str) -> None:
+async def _check_rate(request: Request, key: str) -> None:
     limiter: RateLimiter = request.app.state.auth_limiter
-    if not limiter.hit(key):
+    if not await limiter.hit(key):
         raise RateLimited("Too many attempts. Wait a few minutes and try again.")
 
 
@@ -56,7 +56,7 @@ def _set_session_cookie(response: Response, settings: Settings, token: str) -> N
 async def signup(
     body: SignupRequest, request: Request, response: Response, db: DbSession, settings: SettingsDep
 ) -> SessionOut:
-    _check_rate(request, f"signup:{_client_ip(request)}")
+    await _check_rate(request, f"signup:{_client_ip(request)}")
     user, workspace = await service.create_account(
         db, email=body.email, password=body.password, display_name=body.display_name
     )
@@ -79,10 +79,10 @@ async def login(
 ) -> SessionOut:
     ip_key = f"login-ip:{_client_ip(request)}"
     account_key = f"login-account:{service.normalise_email(body.email)}"
-    _check_rate(request, ip_key)
-    _check_rate(request, account_key)
+    await _check_rate(request, ip_key)
+    await _check_rate(request, account_key)
     user = await service.authenticate(db, email=body.email, password=body.password)
-    request.app.state.auth_limiter.reset(account_key)
+    await request.app.state.auth_limiter.reset(account_key)
     token, _ = await service.start_session(
         db,
         user=user,

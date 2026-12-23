@@ -49,7 +49,7 @@ async def compare(
             details={"max_chars": settings.analyze_max_chars},
         )
     limiter: RateLimiter = request.app.state.analyze_limiter
-    if not limiter.hit(f"compare:{principal.user.id}"):
+    if not await limiter.hit(f"compare:{principal.user.id}"):
         raise RateLimited("Too many comparison requests. Wait a moment and try again.")
     await consume(db, await workspace_of(db, principal), Metric.COMPARE)
     return await service.compare(request.app.state.tokenizers, body)

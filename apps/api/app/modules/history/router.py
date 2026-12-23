@@ -49,7 +49,7 @@ async def save_run(
             details={"max_chars": settings.analyze_max_chars},
         )
     limiter: RateLimiter = request.app.state.optimize_limiter
-    if not limiter.hit(f"history:{user.id}"):
+    if not await limiter.hit(f"history:{user.id}"):
         raise RateLimited("Too many requests. Wait a moment and try again.")
     workspace = await personal_workspace(db, user)
     return await service.save(db, request.app.state.tokenizers, user, workspace, body)

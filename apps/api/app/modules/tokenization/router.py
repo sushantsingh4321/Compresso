@@ -86,7 +86,7 @@ async def analyze(
             details={"max_chars": settings.analyze_max_chars},
         )
     limiter: RateLimiter = request.app.state.analyze_limiter
-    if not limiter.hit(f"analyze:{principal.user.id}"):
+    if not await limiter.hit(f"analyze:{principal.user.id}"):
         raise RateLimited("Too many analysis requests. Wait a moment and try again.")
     await consume(db, await workspace_of(db, principal), Metric.ANALYZE)
     return await service.analyze(_registry(request), body)

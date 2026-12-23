@@ -46,7 +46,7 @@ async def extract_document(
 ) -> DocumentOut:
     """Extract the text of a .txt, .md, .docx or .pdf file. The file is not stored."""
     limiter: RateLimiter = request.app.state.optimize_limiter
-    if not limiter.hit(f"documents:{user.id}"):
+    if not await limiter.hit(f"documents:{user.id}"):
         raise RateLimited("Too many uploads. Wait a moment and try again.")
     data = await file.read(settings.document_max_bytes + 1)
     if len(data) > settings.document_max_bytes:

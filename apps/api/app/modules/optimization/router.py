@@ -46,9 +46,9 @@ def _check_size(settings: Settings, *texts: str) -> None:
         )
 
 
-def _rate_limit(request: Request, key: str) -> None:
+async def _rate_limit(request: Request, key: str) -> None:
     limiter: RateLimiter = request.app.state.optimize_limiter
-    if not limiter.hit(key):
+    if not await limiter.hit(key):
         raise RateLimited("Too many optimization requests. Wait a moment and try again.")
 
 
@@ -77,7 +77,7 @@ async def _optimize(
 ) -> OptimizeOut:
     user_id = str(principal.user.id)
     _check_size(settings, body.text)
-    _rate_limit(request, f"optimize:{user_id}")
+    await _rate_limit(request, f"optimize:{user_id}")
     await _meter(db, principal, request, Metric.OPTIMIZE, body.use_llm)
     registry, rewriter, llm_limiter = _state(request)
     return await service.optimize(
@@ -123,7 +123,7 @@ async def verify(
 ) -> VerifyOut:
     """Check that a rewrite keeps the original's critical information, and count both."""
     _check_size(settings, body.original, body.optimized)
-    _rate_limit(request, f"verify:{principal.user.id}")
+    await _rate_limit(request, f"verify:{principal.user.id}")
     await _meter(db, principal, request, Metric.VERIFY, body.use_llm)
     registry, rewriter, llm_limiter = _state(request)
     return await service.verify(

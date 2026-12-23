@@ -118,7 +118,7 @@ async def start(
     p = _provider(provider)
     if oauth.credentials(settings, p.id) is None:
         raise OAuthNotConfigured(f"{p.name} sign-in is not configured on this server.")
-    _check_rate(request, f"oauth:{_client_ip(request)}")
+    await _check_rate(request, f"oauth:{_client_ip(request)}")
     secret = settings.session_secret.get_secret_value()
     state, challenge, cookie = oauth.new_state(p.id, oauth.safe_next(next), secret)
     response = RedirectResponse(oauth.authorize_url(settings, p, state, challenge), 307)

@@ -48,7 +48,7 @@ async def set_privacy(
 async def export_data(request: Request, user: CurrentUser, db: DbSession) -> Response:
     """Download everything Compresso stores about you as one JSON file."""
     limiter: RateLimiter = request.app.state.optimize_limiter
-    if not limiter.hit(f"export:{user.id}"):
+    if not await limiter.hit(f"export:{user.id}"):
         raise RateLimited("Too many requests. Wait a moment and try again.")
     await service.purge_expired(db, await personal_workspace(db, user))
     data = await service.export(db, user)
