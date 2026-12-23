@@ -6,12 +6,13 @@ Compresso shows how tokenizers split text, finds expressions that cost more toke
 need to, and rewrites them only when the meaning is verified to survive.
 
 > **Status:** Phase 0 (foundation, accounts, workspace), Phase 1 (tokenization engine and
-> token microscope) and Phase 2 (text and prompt optimization with verification) are built.
+> token microscope), Phase 2 (text and prompt optimization with verification) and Phase 3
+> (model and cost comparison, saved history, overview metrics) are built.
 > Claude rewrites and meaning review need `COMPRESSO_ANTHROPIC_API_KEY`; without it the UI
-> labels them as not configured. History, cost comparison and later phases are **not built
-> yet**, and the UI says so wherever they would appear. See
+> labels them as not configured. Later phases are **not built yet**, and the UI says so wherever they would appear. See
 > [docs/architecture/overview.md](docs/architecture/overview.md),
-> [optimization](docs/architecture/optimization.md) and the
+> [optimization](docs/architecture/optimization.md),
+> [comparison and history](docs/architecture/comparison-and-history.md) and the
 > [tokenizer support matrix](docs/architecture/tokenizer-support.md).
 
 ## Repository

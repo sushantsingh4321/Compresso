@@ -43,3 +43,15 @@ Limits: texts up to `COMPRESSO_ANALYZE_MAX_CHARS` (413 above it);
 `COMPRESSO_OPTIMIZE_RATE_LIMIT_PER_MINUTE` optimize/verify calls per user;
 Claude calls up to `COMPRESSO_OPTIMIZER_LLM_MAX_CHARS` characters and
 `COMPRESSO_LLM_RATE_LIMIT_PER_MINUTE` per user.
+
+Phase 3 adds comparison, pricing and history:
+
+| Endpoint | Auth | Purpose |
+|---|---|---|
+| `GET /api/v1/pricing` | public | Official list prices per model (USD per 1M input/output tokens, long-prompt tiers, source URL, date read). `price` is null, with `no_price_reason`, where the provider publishes no price. |
+| `POST /api/v1/compare` | signed in | Counts `original` and optional `optimized` with each requested model's own tokenizer, with the input cost of sending each once at the listed price. Provider-counted models without credentials are `unavailable`, never estimated. |
+| `POST /api/v1/history` | signed in | Save a result. The server recounts both texts with the model's tokenizer and re-runs the checks; client-supplied counts are not accepted. |
+| `GET /api/v1/history?limit=&offset=` | signed in | Saved results in the personal workspace, newest first, without the full texts. |
+| `GET /api/v1/history/summary` | signed in | Saved-result count, average reduction (percent), input cost saved at list prices, and token totals per model. |
+| `GET /api/v1/history/{id}` | signed in | One saved result with both texts. Another workspace's id returns 404. |
+| `DELETE /api/v1/history/{id}` / `DELETE /api/v1/history` | signed in | Delete one saved result, or all of them. |
