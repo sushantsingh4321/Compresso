@@ -66,3 +66,17 @@ export type RunSummaryOut = Schemas["RunSummaryOut"];
 export type RunListOut = Schemas["RunListOut"];
 export type HistorySummaryOut = Schemas["HistorySummaryOut"];
 export type ModelTotalsOut = Schemas["ModelTotalsOut"];
+
+// Documents, projects, privacy and sign-in methods (Phase 4)
+export type DocumentOut = Schemas["DocumentOut"];
+export type ProjectOut = Schemas["ProjectOut"];
+export type ProjectListOut = Schemas["ProjectListOut"];
+export type ProjectIn = Schemas["ProjectIn"];
+export type ProjectUpdate = Schemas["ProjectUpdate"];
+export type AssignProjectRequest = Schemas["AssignProjectRequest"];
+export type PrivacySettingsOut = Schemas["PrivacySettingsOut"];
+export type PrivacySettingsIn = Schemas["PrivacySettingsIn"];
+export type DeleteAccountRequest = Schemas["DeleteAccountRequest"];
+export type OAuthProvidersOut = Schemas["OAuthProvidersOut"];
+export type OAuthProviderOut = Schemas["OAuthProviderOut"];
+export type SignInMethodsOut = Schemas["SignInMethodsOut"];
