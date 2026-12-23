@@ -14,7 +14,16 @@ COPY --from=deps /app/.venv /app/.venv
 COPY apps/api/app ./app
 COPY apps/api/alembic ./alembic
 COPY apps/api/alembic.ini ./
-ENV PATH="/app/.venv/bin:$PATH"
+COPY apps/api/scripts ./scripts
+ENV PATH="/app/.venv/bin:$PATH" \
+    COMPRESSO_TOKENIZER_CACHE_DIR=/app/.cache/compresso \
+    COMPRESSO_TOKENIZER_AUTO_DOWNLOAD=false
+# Bake public tokenizers into the image so requests never download at runtime.
+# Gated Llama tokenizers: build with --secret id=hf_token and FETCH_GATED=1.
+ARG FETCH_GATED=0
+RUN --mount=type=secret,id=hf_token,required=false \
+    if [ "$FETCH_GATED" = "1" ]; then export HF_TOKEN="$(cat /run/secrets/hf_token)"; GATED=--gated; fi; \
+    python -m scripts.fetch_tokenizers $GATED && chown -R app:app /app/.cache
 USER app
 EXPOSE 8000
 # FORWARDED_ALLOW_IPS must list the proxies in front of the API (set per environment).

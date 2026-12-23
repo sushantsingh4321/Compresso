@@ -28,6 +28,12 @@ jobs:
       - uses: astral-sh/setup-uv@v6
         with: { enable-cache: true }
       - run: uv sync --frozen
+      - name: Cache tokenizer files
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/compresso
+          key: tokenizers-${{ hashFiles('apps/api/app/modules/tokenization/assets.py', 'apps/api/uv.lock') }}
+      - run: uv run python -m scripts.fetch_tokenizers
       - run: uv run ruff check .
       - run: uv run ruff format --check .
       - run: uv run mypy app
