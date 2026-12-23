@@ -14,8 +14,8 @@ export interface Phase {
 export const ROADMAP: readonly Phase[] = [
   { phase: 0, title: "Engineering foundation, accounts and workspace shell", status: "done" },
   { phase: 1, title: "Tokenization engine and token microscope", status: "done" },
-  { phase: 2, title: "Text and prompt optimization with semantic verification", status: "active" },
-  { phase: 3, title: "Multi-model comparison, cost calculator and history", status: "planned" },
+  { phase: 2, title: "Text and prompt optimization with semantic verification", status: "done" },
+  { phase: 3, title: "Multi-model comparison, cost calculator and history", status: "active" },
   { phase: 4, title: "Documents, OAuth sign-in, saved projects and privacy controls", status: "planned" },
   { phase: 5, title: "Developer platform: API keys, public API, usage", status: "planned" },
   { phase: 6, title: "Plans, metering and administration", status: "planned" },

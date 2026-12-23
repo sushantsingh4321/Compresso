@@ -1,10 +1,13 @@
 "use client";
 
-import { useEffect, useId, useMemo, useState } from "react";
+import { useMutation } from "@tanstack/react-query";
+import { useEffect, useId, useMemo, useRef, useState } from "react";
 
 import { Button } from "@/components/ui/button";
 import { Segmented } from "@/components/ui/segmented";
 import { Spinner } from "@/components/ui/spinner";
+import { optimize, useCapabilities } from "@/features/optimize/api";
+import { OptimizedPanel, type OptimizeResult } from "@/features/optimize/optimized-panel";
 import { useAnalysis, useModels } from "@/features/tokens/api";
 import { CountKindBadge } from "@/features/tokens/count-kind";
 import { InsightsPanel } from "@/features/tokens/insights-panel";
@@ -77,7 +80,12 @@ export function EditorWorkspace({ initialMode }: { initialMode?: OptimizationMod
   const [mobile, setMobile] = useState<MobilePane>("edit");
   const [highlightState, setHighlight] = useState<{ key: string; ranges: Range[]; for: string } | null>(null);
   const [consentFor, setConsentFor] = useState<string | null>(null);
+  const [useLlm, setUseLlm] = useState(false);
+  const [result, setResult] = useState<(OptimizeResult & { key: string }) | null>(null);
+  const runId = useRef(0);
   const inputId = useId();
+  const capabilities = useCapabilities();
+  const llmAvailable = capabilities.data?.llm.available ?? false;
   // lg breakpoint: two panes side by side; below it, one pane at a time.
   const desktop = useMediaQuery("(min-width: 1024px)");
   const leftView: LeftView = desktop ? left : mobile === "tokens" ? "tokens" : "edit";
@@ -92,6 +100,38 @@ export function EditorWorkspace({ initialMode }: { initialMode?: OptimizationMod
   const analysis = useAnalysis(overLimit ? "" : original, model, consent);
   const primary = analysis.data?.results[0];
   const localStats = textStats(original);
+
+  const settingsKey = JSON.stringify([original, mode, level, model?.id, useLlm && llmAvailable]);
+  const optimizeMutation = useMutation({
+    mutationFn: (vars: { key: string; text: string; mode: OptimizationMode; level: typeof level; model: string; llm: boolean }) =>
+      optimize(vars.mode, { text: vars.text, level: vars.level, model: vars.model, use_llm: vars.llm }),
+    onSuccess: (data, vars) => {
+      runId.current += 1;
+      setResult({ id: runId.current, key: vars.key, original: vars.text, mode: vars.mode, data });
+    },
+  });
+  const canOptimize = !!original && !overLimit && !!model && !optimizeMutation.isPending;
+  const optimizeBlocked = !original
+    ? "Add text to optimize"
+    : overLimit
+      ? "Text is too long"
+      : !model
+        ? "Loading models"
+        : null;
+
+  function runOptimize() {
+    if (!model || !canOptimize) return;
+    optimizeMutation.mutate({
+      key: settingsKey,
+      text: original,
+      mode,
+      level,
+      model: model.id,
+      llm: useLlm && llmAvailable,
+    });
+    setRight("optimized");
+    setMobile("optimized");
+  }
 
   useEffect(() => {
     if (initialMode) setMode(initialMode);
@@ -181,15 +221,18 @@ export function EditorWorkspace({ initialMode }: { initialMode?: OptimizationMod
         }}
       />
     ) : (
-      <div className="flex flex-1 items-center justify-center px-6 py-12">
-        <div className="max-w-xs text-center">
-          <p className="text-sm font-medium">No optimized version</p>
-          <p className="mt-2 text-[13px] leading-relaxed text-fg-muted">
-            The optimization engine is not built yet (Phase 2). When it is, the shortest verified rewrite
-            appears here with every change highlighted.
-          </p>
-        </div>
-      </div>
+      <OptimizedPanel
+        result={result}
+        pending={optimizeMutation.isPending}
+        error={optimizeMutation.error}
+        stale={!!result && result.key !== settingsKey}
+        capabilities={capabilities.data}
+        onUseText={(text) => {
+          setOriginal(text);
+          setLeft("edit");
+          setMobile("edit");
+        }}
+      />
     );
 
   return (
@@ -205,11 +248,40 @@ export function EditorWorkspace({ initialMode }: { initialMode?: OptimizationMod
         ) : (
           <Spinner className="mb-2 size-4 text-fg-subtle" />
         )}
-        <div className="ml-auto flex items-center gap-3">
-          <p id={`${inputId}-optimize-note`} className="hidden text-[12px] text-fg-subtle xl:block">
-            Optimization engine ships in Phase 2
-          </p>
-          <Button variant="primary" disabled aria-describedby={`${inputId}-optimize-note`}>
+        <div className="ml-auto flex items-center gap-4">
+          <label
+            className={cn(
+              "flex items-center gap-2 text-[13px]",
+              llmAvailable ? "text-fg-muted" : "cursor-not-allowed text-fg-subtle",
+            )}
+            title={
+              llmAvailable
+                ? "Also ask Claude for a rewrite and a meaning review. Sends the text to Anthropic."
+                : capabilities.data?.llm.detail
+            }
+          >
+            <input
+              type="checkbox"
+              className="size-3.5 accent-[var(--accent)]"
+              checked={useLlm && llmAvailable}
+              disabled={!llmAvailable}
+              onChange={(e) => setUseLlm(e.target.checked)}
+            />
+            Claude rewrite
+            {!llmAvailable && capabilities.data ? <span className="text-[11px]">(not configured)</span> : null}
+          </label>
+          {optimizeBlocked ? (
+            <p id={`${inputId}-optimize-note`} className="hidden text-[12px] text-fg-subtle xl:block">
+              {optimizeBlocked}
+            </p>
+          ) : null}
+          <Button
+            variant="primary"
+            onClick={runOptimize}
+            disabled={!canOptimize}
+            loading={optimizeMutation.isPending}
+            aria-describedby={optimizeBlocked ? `${inputId}-optimize-note` : undefined}
+          >
             Optimize
           </Button>
         </div>
@@ -270,7 +342,7 @@ export function EditorWorkspace({ initialMode }: { initialMode?: OptimizationMod
           </div>
         </section>
 
-        {/* Right: insights and (later) optimized output */}
+        {/* Right: insights and the optimized result */}
         <section
           aria-label="Results pane"
           className={cn(
