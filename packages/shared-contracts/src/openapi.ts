@@ -4,6 +4,28 @@
  */
 
 export interface paths {
+    "/api/v1/analyze": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Analyze
+         * @description Tokenize text with one or more models and attribute tokens to words.
+         *
+         *     Each model reports its own status: one unavailable tokenizer does not fail the request.
+         */
+        post: operations["analyze_api_v1_analyze_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/auth/login": {
         parameters: {
             query?: never;
@@ -112,10 +134,70 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/models": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Models
+         * @description Supported models, their tokenizers and whether each can run on this server.
+         */
+        get: operations["list_models_api_v1_models_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        /** AnalyzeOut */
+        AnalyzeOut: {
+            insights: components["schemas"]["InsightsOut"] | null;
+            /**
+             * Offset Encoding
+             * @default utf-16
+             * @constant
+             */
+            offset_encoding: "utf-16";
+            /** Results */
+            results: components["schemas"]["ModelResult"][];
+            stats: components["schemas"]["TextStatsOut"];
+        };
+        /** AnalyzeRequest */
+        AnalyzeRequest: {
+            /**
+             * Include Insights
+             * @default true
+             */
+            include_insights: boolean;
+            /**
+             * Include Tokens
+             * @default true
+             */
+            include_tokens: boolean;
+            /** Models */
+            models: string[];
+            /** Text */
+            text: string;
+        };
+        /**
+         * Availability
+         * @enum {string}
+         */
+        Availability: "available" | "needs_credentials" | "not_installed";
+        /**
+         * CountKind
+         * @enum {string}
+         */
+        CountKind: "exact_local" | "provider_reported" | "estimated";
         /** ErrorBody */
         ErrorBody: {
             /** Code */
@@ -130,6 +212,34 @@ export interface components {
         /** ErrorResponse */
         ErrorResponse: {
             error: components["schemas"]["ErrorBody"];
+        };
+        /** ExpensiveWordOut */
+        ExpensiveWordOut: {
+            /** Exact */
+            exact: boolean;
+            /** Occurrences */
+            occurrences: number;
+            /** Text */
+            text: string;
+            /** Tokens Max */
+            tokens_max: number;
+            /** Tokens Min */
+            tokens_min: number;
+            /** Tokens Total */
+            tokens_total: number;
+        };
+        /** InsightsOut */
+        InsightsOut: {
+            /** Expensive Words */
+            expensive_words: components["schemas"]["ExpensiveWordOut"][];
+            /** Model Id */
+            model_id: string;
+            /** Repeated Phrases */
+            repeated_phrases: components["schemas"]["RepeatedPhraseOut"][];
+            /** Words Exact */
+            words_exact: number;
+            /** Words Shared */
+            words_shared: number;
         };
         /** LiveOut */
         LiveOut: {
@@ -153,6 +263,59 @@ export interface components {
             /** Password */
             password: string;
         };
+        /** ModelOut */
+        ModelOut: {
+            availability: components["schemas"]["Availability"];
+            /** Availability Detail */
+            availability_detail: string | null;
+            count_kind: components["schemas"]["CountKind"];
+            /** Display Name */
+            display_name: string;
+            /** Id */
+            id: string;
+            provider: components["schemas"]["Provider"];
+            /** Tokenizer Id */
+            tokenizer_id: string;
+        };
+        /** ModelResult */
+        ModelResult: {
+            /**
+             * Boundaries Available
+             * @default false
+             */
+            boundaries_available: boolean;
+            count_kind: components["schemas"]["CountKind"];
+            error?: components["schemas"]["ResultError"] | null;
+            /** Model Id */
+            model_id: string;
+            /** Notes */
+            notes?: string[];
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "ok" | "unavailable" | "error";
+            /** Token Count */
+            token_count?: number | null;
+            /** Tokenizer Id */
+            tokenizer_id: string;
+            /** Tokens */
+            tokens?: components["schemas"]["TokenOut"][] | null;
+            /** Words */
+            words?: components["schemas"]["WordOut"][] | null;
+        };
+        /** ModelsOut */
+        ModelsOut: {
+            /** Models */
+            models: components["schemas"]["ModelOut"][];
+            /** Tokenizers */
+            tokenizers: components["schemas"]["TokenizerOut"][];
+        };
+        /**
+         * Provider
+         * @enum {string}
+         */
+        Provider: "openai" | "anthropic" | "google" | "meta";
         /** ReadyOut */
         ReadyOut: {
             /** Checks */
@@ -164,6 +327,28 @@ export interface components {
              * @enum {string}
              */
             status: "ok" | "degraded";
+        };
+        /** RepeatedPhraseOut */
+        RepeatedPhraseOut: {
+            /** First End */
+            first_end: number;
+            /** First Start */
+            first_start: number;
+            /** Occurrences */
+            occurrences: number;
+            /** Repeat Tokens */
+            repeat_tokens: number;
+            /** Text */
+            text: string;
+            /** Tokens Per Occurrence */
+            tokens_per_occurrence: number;
+        };
+        /** ResultError */
+        ResultError: {
+            /** Code */
+            code: string;
+            /** Message */
+            message: string;
         };
         /** SessionOut */
         SessionOut: {
@@ -181,6 +366,56 @@ export interface components {
             email: string;
             /** Password */
             password: string;
+        };
+        /** TextStatsOut */
+        TextStatsOut: {
+            /** Characters */
+            characters: number;
+            /** Code Points */
+            code_points: number;
+            /** Lines */
+            lines: number;
+            /** Sentences */
+            sentences: number;
+            /** Words */
+            words: number;
+        };
+        /**
+         * TokenOut
+         * @description A token. ``start``/``end`` are offsets in UTF-16 code units into the request text.
+         */
+        TokenOut: {
+            /** Bytes Hex */
+            bytes_hex?: string | null;
+            /** End */
+            end: number;
+            /** I */
+            i: number;
+            /** Id */
+            id: number | null;
+            /**
+             * Partial
+             * @default false
+             */
+            partial: boolean;
+            /** Start */
+            start: number;
+        };
+        /** TokenizerOut */
+        TokenizerOut: {
+            count_kind: components["schemas"]["CountKind"];
+            /** Display Name */
+            display_name: string;
+            /** Id */
+            id: string;
+            /** Implementation */
+            implementation: string;
+            /** Provides Boundaries */
+            provides_boundaries: boolean;
+            /** Provides Ids */
+            provides_ids: boolean;
+            /** Source */
+            source: string;
         };
         /** UserOut */
         UserOut: {
@@ -202,6 +437,19 @@ export interface components {
              * Format: uuid
              */
             id: string;
+        };
+        /** WordOut */
+        WordOut: {
+            /** End */
+            end: number;
+            /** Shared */
+            shared: boolean;
+            /** Start */
+            start: number;
+            /** Token End */
+            token_end: number;
+            /** Token Start */
+            token_start: number;
         };
         /** WorkspaceOut */
         WorkspaceOut: {
@@ -229,6 +477,66 @@ export interface components {
 }
 export type $defs = Record<string, never>;
 export interface operations {
+    analyze_api_v1_analyze_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AnalyzeRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AnalyzeOut"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Request Entity Too Large */
+            413: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Too Many Requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
     login_api_v1_auth_login_post: {
         parameters: {
             query?: never;
@@ -441,6 +749,26 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ReadyOut"];
+                };
+            };
+        };
+    };
+    list_models_api_v1_models_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ModelsOut"];
                 };
             };
         };

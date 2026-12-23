@@ -23,3 +23,18 @@ export type ReadyOut = Schemas["ReadyOut"];
 /** Password length rules mirrored from the API (validated there too). */
 export const PASSWORD_MIN_LENGTH = 12;
 export const PASSWORD_MAX_LENGTH = 128;
+
+// Tokenization (Phase 1)
+export type ModelsOut = Schemas["ModelsOut"];
+export type ModelOut = Schemas["ModelOut"];
+export type TokenizerOut = Schemas["TokenizerOut"];
+export type AnalyzeRequest = Schemas["AnalyzeRequest"];
+export type AnalyzeOut = Schemas["AnalyzeOut"];
+export type ModelResult = Schemas["ModelResult"];
+export type TokenOut = Schemas["TokenOut"];
+export type WordOut = Schemas["WordOut"];
+export type InsightsOut = Schemas["InsightsOut"];
+export type ExpensiveWordOut = Schemas["ExpensiveWordOut"];
+export type RepeatedPhraseOut = Schemas["RepeatedPhraseOut"];
+export type TextStatsOut = Schemas["TextStatsOut"];
+export type CountKind = Schemas["ModelOut"]["count_kind"];

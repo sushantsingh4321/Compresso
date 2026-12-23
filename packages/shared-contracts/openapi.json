@@ -1,6 +1,95 @@
 {
   "components": {
     "schemas": {
+      "AnalyzeOut": {
+        "properties": {
+          "insights": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/InsightsOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "offset_encoding": {
+            "const": "utf-16",
+            "default": "utf-16",
+            "title": "Offset Encoding",
+            "type": "string"
+          },
+          "results": {
+            "items": {
+              "$ref": "#/components/schemas/ModelResult"
+            },
+            "title": "Results",
+            "type": "array"
+          },
+          "stats": {
+            "$ref": "#/components/schemas/TextStatsOut"
+          }
+        },
+        "required": [
+          "stats",
+          "results",
+          "insights"
+        ],
+        "title": "AnalyzeOut",
+        "type": "object"
+      },
+      "AnalyzeRequest": {
+        "properties": {
+          "include_insights": {
+            "default": true,
+            "title": "Include Insights",
+            "type": "boolean"
+          },
+          "include_tokens": {
+            "default": true,
+            "title": "Include Tokens",
+            "type": "boolean"
+          },
+          "models": {
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 8,
+            "minItems": 1,
+            "title": "Models",
+            "type": "array"
+          },
+          "text": {
+            "minLength": 1,
+            "title": "Text",
+            "type": "string"
+          }
+        },
+        "required": [
+          "text",
+          "models"
+        ],
+        "title": "AnalyzeRequest",
+        "type": "object"
+      },
+      "Availability": {
+        "enum": [
+          "available",
+          "needs_credentials",
+          "not_installed"
+        ],
+        "title": "Availability",
+        "type": "string"
+      },
+      "CountKind": {
+        "enum": [
+          "exact_local",
+          "provider_reported",
+          "estimated"
+        ],
+        "title": "CountKind",
+        "type": "string"
+      },
       "ErrorBody": {
         "properties": {
           "code": {
@@ -51,6 +140,83 @@
         "title": "ErrorResponse",
         "type": "object"
       },
+      "ExpensiveWordOut": {
+        "properties": {
+          "exact": {
+            "title": "Exact",
+            "type": "boolean"
+          },
+          "occurrences": {
+            "title": "Occurrences",
+            "type": "integer"
+          },
+          "text": {
+            "title": "Text",
+            "type": "string"
+          },
+          "tokens_max": {
+            "title": "Tokens Max",
+            "type": "integer"
+          },
+          "tokens_min": {
+            "title": "Tokens Min",
+            "type": "integer"
+          },
+          "tokens_total": {
+            "title": "Tokens Total",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "text",
+          "occurrences",
+          "tokens_min",
+          "tokens_max",
+          "tokens_total",
+          "exact"
+        ],
+        "title": "ExpensiveWordOut",
+        "type": "object"
+      },
+      "InsightsOut": {
+        "properties": {
+          "expensive_words": {
+            "items": {
+              "$ref": "#/components/schemas/ExpensiveWordOut"
+            },
+            "title": "Expensive Words",
+            "type": "array"
+          },
+          "model_id": {
+            "title": "Model Id",
+            "type": "string"
+          },
+          "repeated_phrases": {
+            "items": {
+              "$ref": "#/components/schemas/RepeatedPhraseOut"
+            },
+            "title": "Repeated Phrases",
+            "type": "array"
+          },
+          "words_exact": {
+            "title": "Words Exact",
+            "type": "integer"
+          },
+          "words_shared": {
+            "title": "Words Shared",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "model_id",
+          "expensive_words",
+          "repeated_phrases",
+          "words_exact",
+          "words_shared"
+        ],
+        "title": "InsightsOut",
+        "type": "object"
+      },
       "LiveOut": {
         "properties": {
           "environment": {
@@ -96,6 +262,180 @@
         "title": "LoginRequest",
         "type": "object"
       },
+      "ModelOut": {
+        "properties": {
+          "availability": {
+            "$ref": "#/components/schemas/Availability"
+          },
+          "availability_detail": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Availability Detail"
+          },
+          "count_kind": {
+            "$ref": "#/components/schemas/CountKind"
+          },
+          "display_name": {
+            "title": "Display Name",
+            "type": "string"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "provider": {
+            "$ref": "#/components/schemas/Provider"
+          },
+          "tokenizer_id": {
+            "title": "Tokenizer Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "display_name",
+          "provider",
+          "tokenizer_id",
+          "count_kind",
+          "availability",
+          "availability_detail"
+        ],
+        "title": "ModelOut",
+        "type": "object"
+      },
+      "ModelResult": {
+        "properties": {
+          "boundaries_available": {
+            "default": false,
+            "title": "Boundaries Available",
+            "type": "boolean"
+          },
+          "count_kind": {
+            "$ref": "#/components/schemas/CountKind"
+          },
+          "error": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ResultError"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "model_id": {
+            "title": "Model Id",
+            "type": "string"
+          },
+          "notes": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Notes",
+            "type": "array"
+          },
+          "status": {
+            "enum": [
+              "ok",
+              "unavailable",
+              "error"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "token_count": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Token Count"
+          },
+          "tokenizer_id": {
+            "title": "Tokenizer Id",
+            "type": "string"
+          },
+          "tokens": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/TokenOut"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Tokens"
+          },
+          "words": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/WordOut"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Words"
+          }
+        },
+        "required": [
+          "model_id",
+          "tokenizer_id",
+          "status",
+          "count_kind"
+        ],
+        "title": "ModelResult",
+        "type": "object"
+      },
+      "ModelsOut": {
+        "properties": {
+          "models": {
+            "items": {
+              "$ref": "#/components/schemas/ModelOut"
+            },
+            "title": "Models",
+            "type": "array"
+          },
+          "tokenizers": {
+            "items": {
+              "$ref": "#/components/schemas/TokenizerOut"
+            },
+            "title": "Tokenizers",
+            "type": "array"
+          }
+        },
+        "required": [
+          "models",
+          "tokenizers"
+        ],
+        "title": "ModelsOut",
+        "type": "object"
+      },
+      "Provider": {
+        "enum": [
+          "openai",
+          "anthropic",
+          "google",
+          "meta"
+        ],
+        "title": "Provider",
+        "type": "string"
+      },
       "ReadyOut": {
         "properties": {
           "checks": {
@@ -123,6 +463,62 @@
           "checks"
         ],
         "title": "ReadyOut",
+        "type": "object"
+      },
+      "RepeatedPhraseOut": {
+        "properties": {
+          "first_end": {
+            "title": "First End",
+            "type": "integer"
+          },
+          "first_start": {
+            "title": "First Start",
+            "type": "integer"
+          },
+          "occurrences": {
+            "title": "Occurrences",
+            "type": "integer"
+          },
+          "repeat_tokens": {
+            "title": "Repeat Tokens",
+            "type": "integer"
+          },
+          "text": {
+            "title": "Text",
+            "type": "string"
+          },
+          "tokens_per_occurrence": {
+            "title": "Tokens Per Occurrence",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "text",
+          "occurrences",
+          "tokens_per_occurrence",
+          "repeat_tokens",
+          "first_start",
+          "first_end"
+        ],
+        "title": "RepeatedPhraseOut",
+        "type": "object"
+      },
+      "ResultError": {
+        "properties": {
+          "code": {
+            "title": "Code",
+            "type": "string"
+          },
+          "message": {
+            "title": "Message",
+            "type": "string"
+          }
+        },
+        "required": [
+          "code",
+          "message"
+        ],
+        "title": "ResultError",
         "type": "object"
       },
       "SessionOut": {
@@ -172,6 +568,133 @@
           "password"
         ],
         "title": "SignupRequest",
+        "type": "object"
+      },
+      "TextStatsOut": {
+        "properties": {
+          "characters": {
+            "title": "Characters",
+            "type": "integer"
+          },
+          "code_points": {
+            "title": "Code Points",
+            "type": "integer"
+          },
+          "lines": {
+            "title": "Lines",
+            "type": "integer"
+          },
+          "sentences": {
+            "title": "Sentences",
+            "type": "integer"
+          },
+          "words": {
+            "title": "Words",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "characters",
+          "code_points",
+          "words",
+          "sentences",
+          "lines"
+        ],
+        "title": "TextStatsOut",
+        "type": "object"
+      },
+      "TokenOut": {
+        "description": "A token. ``start``/``end`` are offsets in UTF-16 code units into the request text.",
+        "properties": {
+          "bytes_hex": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Bytes Hex"
+          },
+          "end": {
+            "title": "End",
+            "type": "integer"
+          },
+          "i": {
+            "title": "I",
+            "type": "integer"
+          },
+          "id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Id"
+          },
+          "partial": {
+            "default": false,
+            "title": "Partial",
+            "type": "boolean"
+          },
+          "start": {
+            "title": "Start",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "i",
+          "id",
+          "start",
+          "end"
+        ],
+        "title": "TokenOut",
+        "type": "object"
+      },
+      "TokenizerOut": {
+        "properties": {
+          "count_kind": {
+            "$ref": "#/components/schemas/CountKind"
+          },
+          "display_name": {
+            "title": "Display Name",
+            "type": "string"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "implementation": {
+            "title": "Implementation",
+            "type": "string"
+          },
+          "provides_boundaries": {
+            "title": "Provides Boundaries",
+            "type": "boolean"
+          },
+          "provides_ids": {
+            "title": "Provides Ids",
+            "type": "boolean"
+          },
+          "source": {
+            "title": "Source",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "display_name",
+          "implementation",
+          "count_kind",
+          "provides_ids",
+          "provides_boundaries",
+          "source"
+        ],
+        "title": "TokenizerOut",
         "type": "object"
       },
       "UserOut": {
@@ -228,6 +751,39 @@
         "title": "UserOut",
         "type": "object"
       },
+      "WordOut": {
+        "properties": {
+          "end": {
+            "title": "End",
+            "type": "integer"
+          },
+          "shared": {
+            "title": "Shared",
+            "type": "boolean"
+          },
+          "start": {
+            "title": "Start",
+            "type": "integer"
+          },
+          "token_end": {
+            "title": "Token End",
+            "type": "integer"
+          },
+          "token_start": {
+            "title": "Token Start",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "start",
+          "end",
+          "token_start",
+          "token_end",
+          "shared"
+        ],
+        "title": "WordOut",
+        "type": "object"
+      },
       "WorkspaceOut": {
         "properties": {
           "created_at": {
@@ -267,6 +823,78 @@
   },
   "openapi": "3.1.0",
   "paths": {
+    "/api/v1/analyze": {
+      "post": {
+        "description": "Tokenize text with one or more models and attribute tokens to words.\n\nEach model reports its own status: one unavailable tokenizer does not fail the request.",
+        "operationId": "analyze_api_v1_analyze_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AnalyzeRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AnalyzeOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "413": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Request Entity Too Large"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unprocessable Entity"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Too Many Requests"
+          }
+        },
+        "summary": "Analyze",
+        "tags": [
+          "tokenization"
+        ]
+      }
+    },
     "/api/v1/auth/login": {
       "post": {
         "operationId": "login_api_v1_auth_login_post",
@@ -505,6 +1133,28 @@
         "summary": "Ready",
         "tags": [
           "health"
+        ]
+      }
+    },
+    "/api/v1/models": {
+      "get": {
+        "description": "Supported models, their tokenizers and whether each can run on this server.",
+        "operationId": "list_models_api_v1_models_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ModelsOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "List Models",
+        "tags": [
+          "tokenization"
         ]
       }
     }
