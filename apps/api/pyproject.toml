@@ -34,7 +34,9 @@ dev = [
     "aiosqlite>=0.22.1",
     "fakeredis>=2.42.0",
     "httpx>=0.29.0",
+    "lemminflect>=0.2.4",
     "mypy>=2.5.0",
+    "nltk>=3.10.4",
     "pytest>=9.2.0",
     "pytest-asyncio>=1.5.0",
     "ruff>=0.17.8",
@@ -68,3 +70,8 @@ python_version = "3.12"
 strict = true
 plugins = ["pydantic.mypy"]
 exclude = ["alembic/"]
+
+[[tool.mypy.overrides]]
+# Build-time only (scripts/build_synonyms.py); neither package ships type information.
+module = ["nltk", "nltk.*", "lemminflect"]
+ignore_missing_imports = true
