@@ -31,7 +31,7 @@ test("protected routes redirect to sign-in and return afterwards", async ({ page
 test("sign up, use the editor, sign out", async ({ page, isMobile }) => {
   await signUp(page, uniqueEmail("flow"));
   await expect(page.getByRole("heading", { name: "Welcome, Playwright" })).toBeVisible();
-  await expect(page.getByText("No optimizations yet")).toBeVisible();
+  await expect(page.getByText("No saved optimizations yet")).toBeVisible();
 
   await page.getByRole("link", { name: "Optimize text" }).click();
   await expect(page).toHaveURL(/\/workspace\/text$/);
