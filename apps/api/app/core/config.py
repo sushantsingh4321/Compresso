@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from functools import lru_cache
+from pathlib import Path
 from typing import Annotated, Literal
 
 from pydantic import Field, SecretStr, field_validator
@@ -40,6 +41,16 @@ class Settings(BaseSettings):
     session_cookie_secure: bool = False
     # Server-side pepper mixed into session-token hashes. Must be set outside development.
     session_secret: SecretStr = SecretStr("dev-only-insecure-session-secret-change-me")
+
+    # Tokenizer assets (Gemma, Llama, tiktoken encodings) are cached here.
+    tokenizer_cache_dir: Path = Field(default_factory=lambda: Path.home() / ".cache" / "compresso")
+    # Download public tokenizer assets on first use. Disable in production images,
+    # which pre-fetch them at build time (scripts/fetch_tokenizers.py).
+    tokenizer_auto_download: bool = True
+    # Provider credentials used for provider-reported token counts.
+    anthropic_api_key: SecretStr | None = None
+    analyze_max_chars: int = 100_000
+    analyze_rate_limit_per_minute: int = 120
 
     auth_rate_limit_attempts: int = 10
     auth_rate_limit_window_seconds: int = 300
