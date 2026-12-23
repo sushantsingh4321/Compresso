@@ -21,6 +21,7 @@ from app.modules.history.schemas import (
 )
 from app.modules.optimization.service import Meter
 from app.modules.pricing.service import input_cost
+from app.modules.projects.service import get_project
 from app.modules.tokenization.base import CountKind, TokenizerFailed, TokenizerUnavailable
 from app.modules.tokenization.registry import MODELS, TOKENIZERS, TokenizerRegistry
 from app.modules.tokenization.service import UnknownModel
@@ -56,6 +57,7 @@ def summary_out(run: OptimizationRun) -> RunSummaryOut:
         edits_total=run.edits_total,
         edits_accepted=run.edits_accepted,
         verdict=run.verdict,
+        project_id=run.project_id,
         input_cost_saved=_saved_cost(run),
     )
 
@@ -75,6 +77,8 @@ async def save(
     workspace: Workspace,
     body: SaveRunRequest,
 ) -> RunOut:
+    if body.project_id is not None:
+        await get_project(db, workspace, body.project_id)
     model = MODELS.get(body.model)
     if model is None:
         raise UnknownModel(f"Unknown model: {body.model}", details={"models": [body.model]})
@@ -104,6 +108,7 @@ async def save(
         edits_total=body.edits_total,
         edits_accepted=min(body.edits_accepted, body.edits_total),
         verdict=verification.verdict.value,
+        project_id=body.project_id,
     )
     db.add(run)
     await db.commit()
@@ -111,8 +116,17 @@ async def save(
     return run_out(run)
 
 
-async def list_runs(db: AsyncSession, workspace: Workspace, limit: int, offset: int) -> RunListOut:
+async def list_runs(
+    db: AsyncSession,
+    workspace: Workspace,
+    limit: int,
+    offset: int,
+    project_id: uuid.UUID | None = None,
+) -> RunListOut:
     where = OptimizationRun.workspace_id == workspace.id
+    if project_id is not None:
+        await get_project(db, workspace, project_id)
+        where = where & (OptimizationRun.project_id == project_id)
     total = await db.scalar(select(func.count()).select_from(OptimizationRun).where(where))
     rows = await db.scalars(
         select(OptimizationRun)
@@ -130,6 +144,18 @@ async def get_run(db: AsyncSession, workspace: Workspace, run_id: uuid.UUID) -> 
     if run is None or run.workspace_id != workspace.id:
         raise NotFound("This saved result does not exist.")
     return run
+
+
+async def assign(
+    db: AsyncSession, workspace: Workspace, run_id: uuid.UUID, project_id: uuid.UUID | None
+) -> RunOut:
+    run = await get_run(db, workspace, run_id)
+    if project_id is not None:
+        await get_project(db, workspace, project_id)
+    run.project_id = project_id
+    await db.commit()
+    await db.refresh(run)
+    return run_out(run)
 
 
 async def delete_run(db: AsyncSession, workspace: Workspace, run_id: uuid.UUID) -> None:
