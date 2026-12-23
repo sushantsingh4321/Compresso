@@ -87,3 +87,13 @@ export type CreatedKeyOut = Schemas["CreatedKeyOut"];
 export type ApiKeyListOut = Schemas["ApiKeyListOut"];
 export type CreateKeyRequest = Schemas["CreateKeyRequest"];
 export type UsageOut = Schemas["UsageOut"];
+
+// Plans, metering and administration (Phase 6)
+export type PlanUsageOut = Schemas["PlanUsageOut"];
+export type PlanOut = Schemas["PlanOut"];
+export type MeterOut = Schemas["MeterOut"];
+export type AdminOverviewOut = Schemas["AdminOverviewOut"];
+export type AdminUserOut = Schemas["AdminUserOut"];
+export type AdminUserListOut = Schemas["AdminUserListOut"];
+export type AdminUserUpdate = Schemas["AdminUserUpdate"];
+export type AuditListOut = Schemas["AuditListOut"];
