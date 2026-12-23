@@ -31,6 +31,8 @@ class Workspace(UUIDPrimaryKey, Timestamps, Base):
         default=WorkspaceType.PERSONAL,
     )
 
+    #: Plan id from app.modules.plans.plans.PLANS.
+    plan: Mapped[str] = mapped_column(String(32), default="free", server_default="free")
     #: Saved results older than this many days are deleted. Null keeps them until deleted.
     history_retention_days: Mapped[int | None] = mapped_column(Integer)
 
