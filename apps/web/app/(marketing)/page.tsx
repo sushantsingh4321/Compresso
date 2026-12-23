@@ -11,6 +11,7 @@ const PILLARS = [
     title: "Token microscope",
     body: "See exactly where a tokenizer splits your text — fragments, IDs and boundaries — including tokens that straddle words.",
     phase: 1,
+    live: true,
   },
   {
     title: "Meaning-preserving rewrites",
@@ -25,7 +26,8 @@ const PILLARS = [
   {
     title: "Per-model accuracy",
     body: "Exact local counts, provider-reported counts and estimates are always labelled as what they are.",
-    phase: 3,
+    phase: 1,
+    live: true,
   },
 ] as const;
 
@@ -82,7 +84,7 @@ export default function LandingPage() {
                 <article key={p.title} className="bg-bg p-6 sm:p-8">
                   <div className="flex items-center justify-between gap-4">
                     <h3 className="font-medium">{p.title}</h3>
-                    <Badge>Phase {p.phase}</Badge>
+                    {"live" in p ? <Badge tone="success">available</Badge> : <Badge>Phase {p.phase}</Badge>}
                   </div>
                   <p className="mt-3 text-sm leading-relaxed text-fg-muted">{p.body}</p>
                 </article>

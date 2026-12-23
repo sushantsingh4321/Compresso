@@ -57,7 +57,7 @@ export default function SettingsPage() {
             Privacy
           </h2>
           <p className="mt-3 max-w-xl text-sm leading-relaxed text-fg-muted">
-            Text you type in the editor stays in this browser tab and is not stored. Retention
+            Text you type in the editor is sent to Compresso&apos;s server to be tokenized and is not stored. Choosing a Claude model sends it to Anthropic for counting, only after you ask. Retention
             settings, content deletion and account deletion arrive with saved history (Phases 3–4).
           </p>
         </section>
