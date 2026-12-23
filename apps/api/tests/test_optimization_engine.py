@@ -10,7 +10,8 @@ from app.modules.verification.check import Status, compare
 
 def optimize(text: str, mode: Mode = Mode.TEXT, level: Level = Level.BALANCED) -> str:
     edits, _ = propose(text, mode, level)
-    return apply(text, edits)
+    # As the app does: suggestions that need review start unapplied.
+    return apply(text, [e for e in edits if e.default_accepted])
 
 
 @pytest.mark.parametrize(
