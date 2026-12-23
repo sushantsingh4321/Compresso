@@ -154,6 +154,89 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/optimize/capabilities": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Optimize Capabilities
+         * @description Modes, levels and whether Claude rewriting is configured on this server.
+         */
+        get: operations["optimize_capabilities_api_v1_optimize_capabilities_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/optimize/prompt": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Optimize Prompt
+         * @description Suggest edits for a prompt, leaving code, examples, schemas and variables intact.
+         */
+        post: operations["optimize_prompt_api_v1_optimize_prompt_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/optimize/text": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Optimize Text
+         * @description Suggest meaning-preserving edits for human-readable text.
+         *
+         *     Every edit is listed separately against the original, with the tokens it saves on
+         *     the chosen model's tokenizer and the result of checking it.
+         */
+        post: operations["optimize_text_api_v1_optimize_text_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/verify": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Verify
+         * @description Check that a rewrite keeps the original's critical information, and count both.
+         */
+        post: operations["verify_api_v1_verify_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -193,11 +276,98 @@ export interface components {
          * @enum {string}
          */
         Availability: "available" | "needs_credentials" | "not_installed";
+        /** CandidateOut */
+        CandidateOut: {
+            /** Edits */
+            edits: components["schemas"]["EditOut"][];
+            /** Notes */
+            notes?: string[];
+            review?: components["schemas"]["ReviewOut"] | null;
+            /**
+             * Source
+             * @enum {string}
+             */
+            source: "rules" | "llm";
+            /** Text */
+            text: string;
+            /** Token Count */
+            token_count: number | null;
+            verification: components["schemas"]["VerificationOut"];
+        };
+        /** CapabilitiesOut */
+        CapabilitiesOut: {
+            /** Levels */
+            levels: components["schemas"]["LevelOut"][];
+            llm: components["schemas"]["LLMAvailabilityOut"];
+            /** Llm Max Chars */
+            llm_max_chars: number;
+            /** Max Chars */
+            max_chars: number;
+            /** Modes */
+            modes: components["schemas"]["Mode"][];
+        };
+        /**
+         * Category
+         * @enum {string}
+         */
+        Category: "wordy_phrase" | "redundancy" | "nominalization" | "filler" | "intensifier" | "politeness" | "whitespace" | "duplicate_sentence" | "rewrite";
+        /** CategoryCheckOut */
+        CategoryCheckOut: {
+            /** Added */
+            added: string[];
+            category: components["schemas"]["FactKind"];
+            /** Fewer */
+            fewer: string[];
+            /** Label */
+            label: string;
+            /** Missing */
+            missing: string[];
+            /** Optimized Count */
+            optimized_count: number;
+            /** Original Count */
+            original_count: number;
+            status: components["schemas"]["Status"];
+        };
         /**
          * CountKind
          * @enum {string}
          */
         CountKind: "exact_local" | "provider_reported" | "estimated";
+        /**
+         * EditOut
+         * @description One change, against the original text (offsets in UTF-16 code units).
+         */
+        EditOut: {
+            category: components["schemas"]["Category"];
+            /** Category Label */
+            category_label: string;
+            /** Default Accepted */
+            default_accepted: boolean;
+            /** End */
+            end: number;
+            /** Id */
+            id: string;
+            /** Issues */
+            issues: string[];
+            level: components["schemas"]["Level"] | null;
+            /** Original */
+            original: string;
+            /** Reason */
+            reason: string;
+            /** Replacement */
+            replacement: string;
+            /** Rule Id */
+            rule_id: string | null;
+            /**
+             * Source
+             * @enum {string}
+             */
+            source: "rules" | "llm";
+            /** Start */
+            start: number;
+            /** Tokens Saved */
+            tokens_saved: number | null;
+        };
         /** ErrorBody */
         ErrorBody: {
             /** Code */
@@ -228,6 +398,11 @@ export interface components {
             /** Tokens Total */
             tokens_total: number;
         };
+        /**
+         * FactKind
+         * @enum {string}
+         */
+        FactKind: "negation" | "number" | "quantity" | "date" | "name" | "condition" | "constraint" | "format" | "url" | "email" | "code" | "placeholder" | "markup" | "quote";
         /** InsightsOut */
         InsightsOut: {
             /** Expensive Words */
@@ -240,6 +415,39 @@ export interface components {
             words_exact: number;
             /** Words Shared */
             words_shared: number;
+        };
+        /** LLMAvailabilityOut */
+        LLMAvailabilityOut: {
+            /** Available */
+            available: boolean;
+            /** Detail */
+            detail: string;
+            /** Model */
+            model: string | null;
+        };
+        /** LLMStatusOut */
+        LLMStatusOut: {
+            /** Detail */
+            detail?: string | null;
+            error?: components["schemas"]["ResultError"] | null;
+            /** Model */
+            model: string | null;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "used" | "not_requested" | "not_configured" | "too_long" | "rate_limited" | "failed";
+        };
+        /**
+         * Level
+         * @enum {string}
+         */
+        Level: "conservative" | "balanced" | "aggressive";
+        /** LevelOut */
+        LevelOut: {
+            id: components["schemas"]["Level"];
+            /** Rules */
+            rules: number;
         };
         /** LiveOut */
         LiveOut: {
@@ -263,6 +471,20 @@ export interface components {
             /** Password */
             password: string;
         };
+        /** MeasurementOut */
+        MeasurementOut: {
+            error?: components["schemas"]["ResultError"] | null;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "ok" | "unavailable" | "error";
+        };
+        /**
+         * Mode
+         * @enum {string}
+         */
+        Mode: "text" | "prompt";
         /** ModelOut */
         ModelOut: {
             availability: components["schemas"]["Availability"];
@@ -311,6 +533,50 @@ export interface components {
             /** Tokenizers */
             tokenizers: components["schemas"]["TokenizerOut"][];
         };
+        /** OptimizeOut */
+        OptimizeOut: {
+            /** Candidates */
+            candidates: components["schemas"]["CandidateOut"][];
+            count_kind: components["schemas"]["CountKind"];
+            level: components["schemas"]["Level"];
+            llm: components["schemas"]["LLMStatusOut"];
+            measurement: components["schemas"]["MeasurementOut"];
+            mode: components["schemas"]["Mode"];
+            /** Model Id */
+            model_id: string;
+            /**
+             * Offset Encoding
+             * @default utf-16
+             * @constant
+             */
+            offset_encoding: "utf-16";
+            /** Original Tokens */
+            original_tokens: number | null;
+            /** Selected */
+            selected: number;
+            /** Selection Reason */
+            selection_reason: string;
+            /** Skipped Failed Check */
+            skipped_failed_check: number;
+            /** Skipped No Savings */
+            skipped_no_savings: number;
+            /** Tokenizer Id */
+            tokenizer_id: string;
+        };
+        /** OptimizeRequest */
+        OptimizeRequest: {
+            /** @default balanced */
+            level: components["schemas"]["Level"];
+            /** Model */
+            model: string;
+            /** Text */
+            text: string;
+            /**
+             * Use Llm
+             * @default false
+             */
+            use_llm: boolean;
+        };
         /**
          * Provider
          * @enum {string}
@@ -350,6 +616,29 @@ export interface components {
             /** Message */
             message: string;
         };
+        /** ReviewIssueOut */
+        ReviewIssueOut: {
+            /** Explanation */
+            explanation: string;
+            /** Kind */
+            kind: string;
+            /** Original */
+            original: string;
+            /** Rewritten */
+            rewritten: string;
+        };
+        /**
+         * ReviewOut
+         * @description Semantic review of a rewrite by a separate Claude call.
+         */
+        ReviewOut: {
+            /** Equivalent */
+            equivalent: boolean;
+            /** Issues */
+            issues: components["schemas"]["ReviewIssueOut"][];
+            /** Model */
+            model: string;
+        };
         /** SessionOut */
         SessionOut: {
             user: components["schemas"]["UserOut"];
@@ -367,6 +656,11 @@ export interface components {
             /** Password */
             password: string;
         };
+        /**
+         * Status
+         * @enum {string}
+         */
+        Status: "passed" | "warning" | "failed";
         /** TextStatsOut */
         TextStatsOut: {
             /** Characters */
@@ -437,6 +731,52 @@ export interface components {
              * Format: uuid
              */
             id: string;
+        };
+        /** VerificationOut */
+        VerificationOut: {
+            /** Checks */
+            checks: components["schemas"]["CategoryCheckOut"][];
+            /** Disclaimer */
+            disclaimer: string;
+            /** Issues */
+            issues: string[];
+            /**
+             * Method
+             * @default deterministic
+             * @constant
+             */
+            method: "deterministic";
+            verdict: components["schemas"]["Status"];
+        };
+        /** VerifyOut */
+        VerifyOut: {
+            count_kind: components["schemas"]["CountKind"] | null;
+            llm: components["schemas"]["LLMStatusOut"];
+            measurement: components["schemas"]["MeasurementOut"] | null;
+            /** Model Id */
+            model_id: string | null;
+            /** Optimized Tokens */
+            optimized_tokens: number | null;
+            /** Original Tokens */
+            original_tokens: number | null;
+            review: components["schemas"]["ReviewOut"] | null;
+            verification: components["schemas"]["VerificationOut"];
+        };
+        /** VerifyRequest */
+        VerifyRequest: {
+            /** @default text */
+            mode: components["schemas"]["Mode"];
+            /** Model */
+            model?: string | null;
+            /** Optimized */
+            optimized: string;
+            /** Original */
+            original: string;
+            /**
+             * Use Llm
+             * @default false
+             */
+            use_llm: boolean;
         };
         /** WordOut */
         WordOut: {
@@ -769,6 +1109,206 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ModelsOut"];
+                };
+            };
+        };
+    };
+    optimize_capabilities_api_v1_optimize_capabilities_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CapabilitiesOut"];
+                };
+            };
+        };
+    };
+    optimize_prompt_api_v1_optimize_prompt_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["OptimizeRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OptimizeOut"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Request Entity Too Large */
+            413: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Too Many Requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    optimize_text_api_v1_optimize_text_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["OptimizeRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OptimizeOut"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Request Entity Too Large */
+            413: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Too Many Requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    verify_api_v1_verify_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["VerifyRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["VerifyOut"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Request Entity Too Large */
+            413: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Too Many Requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
         };

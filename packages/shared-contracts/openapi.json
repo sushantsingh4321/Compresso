@@ -81,6 +81,177 @@
         "title": "Availability",
         "type": "string"
       },
+      "CandidateOut": {
+        "properties": {
+          "edits": {
+            "items": {
+              "$ref": "#/components/schemas/EditOut"
+            },
+            "title": "Edits",
+            "type": "array"
+          },
+          "notes": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Notes",
+            "type": "array"
+          },
+          "review": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ReviewOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "source": {
+            "enum": [
+              "rules",
+              "llm"
+            ],
+            "title": "Source",
+            "type": "string"
+          },
+          "text": {
+            "title": "Text",
+            "type": "string"
+          },
+          "token_count": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Token Count"
+          },
+          "verification": {
+            "$ref": "#/components/schemas/VerificationOut"
+          }
+        },
+        "required": [
+          "source",
+          "text",
+          "token_count",
+          "edits",
+          "verification"
+        ],
+        "title": "CandidateOut",
+        "type": "object"
+      },
+      "CapabilitiesOut": {
+        "properties": {
+          "levels": {
+            "items": {
+              "$ref": "#/components/schemas/LevelOut"
+            },
+            "title": "Levels",
+            "type": "array"
+          },
+          "llm": {
+            "$ref": "#/components/schemas/LLMAvailabilityOut"
+          },
+          "llm_max_chars": {
+            "title": "Llm Max Chars",
+            "type": "integer"
+          },
+          "max_chars": {
+            "title": "Max Chars",
+            "type": "integer"
+          },
+          "modes": {
+            "items": {
+              "$ref": "#/components/schemas/Mode"
+            },
+            "title": "Modes",
+            "type": "array"
+          }
+        },
+        "required": [
+          "modes",
+          "levels",
+          "llm",
+          "llm_max_chars",
+          "max_chars"
+        ],
+        "title": "CapabilitiesOut",
+        "type": "object"
+      },
+      "Category": {
+        "enum": [
+          "wordy_phrase",
+          "redundancy",
+          "nominalization",
+          "filler",
+          "intensifier",
+          "politeness",
+          "whitespace",
+          "duplicate_sentence",
+          "rewrite"
+        ],
+        "title": "Category",
+        "type": "string"
+      },
+      "CategoryCheckOut": {
+        "properties": {
+          "added": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Added",
+            "type": "array"
+          },
+          "category": {
+            "$ref": "#/components/schemas/FactKind"
+          },
+          "fewer": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Fewer",
+            "type": "array"
+          },
+          "label": {
+            "title": "Label",
+            "type": "string"
+          },
+          "missing": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Missing",
+            "type": "array"
+          },
+          "optimized_count": {
+            "title": "Optimized Count",
+            "type": "integer"
+          },
+          "original_count": {
+            "title": "Original Count",
+            "type": "integer"
+          },
+          "status": {
+            "$ref": "#/components/schemas/Status"
+          }
+        },
+        "required": [
+          "category",
+          "label",
+          "status",
+          "original_count",
+          "optimized_count",
+          "missing",
+          "added",
+          "fewer"
+        ],
+        "title": "CategoryCheckOut",
+        "type": "object"
+      },
       "CountKind": {
         "enum": [
           "exact_local",
@@ -89,6 +260,111 @@
         ],
         "title": "CountKind",
         "type": "string"
+      },
+      "EditOut": {
+        "description": "One change, against the original text (offsets in UTF-16 code units).",
+        "properties": {
+          "category": {
+            "$ref": "#/components/schemas/Category"
+          },
+          "category_label": {
+            "title": "Category Label",
+            "type": "string"
+          },
+          "default_accepted": {
+            "title": "Default Accepted",
+            "type": "boolean"
+          },
+          "end": {
+            "title": "End",
+            "type": "integer"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "issues": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Issues",
+            "type": "array"
+          },
+          "level": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Level"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "original": {
+            "title": "Original",
+            "type": "string"
+          },
+          "reason": {
+            "title": "Reason",
+            "type": "string"
+          },
+          "replacement": {
+            "title": "Replacement",
+            "type": "string"
+          },
+          "rule_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Rule Id"
+          },
+          "source": {
+            "enum": [
+              "rules",
+              "llm"
+            ],
+            "title": "Source",
+            "type": "string"
+          },
+          "start": {
+            "title": "Start",
+            "type": "integer"
+          },
+          "tokens_saved": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Tokens Saved"
+          }
+        },
+        "required": [
+          "id",
+          "start",
+          "end",
+          "original",
+          "replacement",
+          "source",
+          "category",
+          "category_label",
+          "level",
+          "rule_id",
+          "reason",
+          "tokens_saved",
+          "issues",
+          "default_accepted"
+        ],
+        "title": "EditOut",
+        "type": "object"
       },
       "ErrorBody": {
         "properties": {
@@ -178,6 +454,26 @@
         "title": "ExpensiveWordOut",
         "type": "object"
       },
+      "FactKind": {
+        "enum": [
+          "negation",
+          "number",
+          "quantity",
+          "date",
+          "name",
+          "condition",
+          "constraint",
+          "format",
+          "url",
+          "email",
+          "code",
+          "placeholder",
+          "markup",
+          "quote"
+        ],
+        "title": "FactKind",
+        "type": "string"
+      },
       "InsightsOut": {
         "properties": {
           "expensive_words": {
@@ -215,6 +511,116 @@
           "words_shared"
         ],
         "title": "InsightsOut",
+        "type": "object"
+      },
+      "LLMAvailabilityOut": {
+        "properties": {
+          "available": {
+            "title": "Available",
+            "type": "boolean"
+          },
+          "detail": {
+            "title": "Detail",
+            "type": "string"
+          },
+          "model": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Model"
+          }
+        },
+        "required": [
+          "available",
+          "model",
+          "detail"
+        ],
+        "title": "LLMAvailabilityOut",
+        "type": "object"
+      },
+      "LLMStatusOut": {
+        "properties": {
+          "detail": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Detail"
+          },
+          "error": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ResultError"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "model": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Model"
+          },
+          "status": {
+            "enum": [
+              "used",
+              "not_requested",
+              "not_configured",
+              "too_long",
+              "rate_limited",
+              "failed"
+            ],
+            "title": "Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "status",
+          "model"
+        ],
+        "title": "LLMStatusOut",
+        "type": "object"
+      },
+      "Level": {
+        "enum": [
+          "conservative",
+          "balanced",
+          "aggressive"
+        ],
+        "title": "Level",
+        "type": "string"
+      },
+      "LevelOut": {
+        "properties": {
+          "id": {
+            "$ref": "#/components/schemas/Level"
+          },
+          "rules": {
+            "title": "Rules",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "id",
+          "rules"
+        ],
+        "title": "LevelOut",
         "type": "object"
       },
       "LiveOut": {
@@ -261,6 +667,42 @@
         ],
         "title": "LoginRequest",
         "type": "object"
+      },
+      "MeasurementOut": {
+        "properties": {
+          "error": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ResultError"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "status": {
+            "enum": [
+              "ok",
+              "unavailable",
+              "error"
+            ],
+            "title": "Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "status"
+        ],
+        "title": "MeasurementOut",
+        "type": "object"
+      },
+      "Mode": {
+        "enum": [
+          "text",
+          "prompt"
+        ],
+        "title": "Mode",
+        "type": "string"
       },
       "ModelOut": {
         "properties": {
@@ -426,6 +868,118 @@
         "title": "ModelsOut",
         "type": "object"
       },
+      "OptimizeOut": {
+        "properties": {
+          "candidates": {
+            "items": {
+              "$ref": "#/components/schemas/CandidateOut"
+            },
+            "title": "Candidates",
+            "type": "array"
+          },
+          "count_kind": {
+            "$ref": "#/components/schemas/CountKind"
+          },
+          "level": {
+            "$ref": "#/components/schemas/Level"
+          },
+          "llm": {
+            "$ref": "#/components/schemas/LLMStatusOut"
+          },
+          "measurement": {
+            "$ref": "#/components/schemas/MeasurementOut"
+          },
+          "mode": {
+            "$ref": "#/components/schemas/Mode"
+          },
+          "model_id": {
+            "title": "Model Id",
+            "type": "string"
+          },
+          "offset_encoding": {
+            "const": "utf-16",
+            "default": "utf-16",
+            "title": "Offset Encoding",
+            "type": "string"
+          },
+          "original_tokens": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Original Tokens"
+          },
+          "selected": {
+            "title": "Selected",
+            "type": "integer"
+          },
+          "selection_reason": {
+            "title": "Selection Reason",
+            "type": "string"
+          },
+          "skipped_failed_check": {
+            "title": "Skipped Failed Check",
+            "type": "integer"
+          },
+          "skipped_no_savings": {
+            "title": "Skipped No Savings",
+            "type": "integer"
+          },
+          "tokenizer_id": {
+            "title": "Tokenizer Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "mode",
+          "level",
+          "model_id",
+          "tokenizer_id",
+          "count_kind",
+          "measurement",
+          "original_tokens",
+          "candidates",
+          "selected",
+          "selection_reason",
+          "llm",
+          "skipped_no_savings",
+          "skipped_failed_check"
+        ],
+        "title": "OptimizeOut",
+        "type": "object"
+      },
+      "OptimizeRequest": {
+        "properties": {
+          "level": {
+            "$ref": "#/components/schemas/Level",
+            "default": "balanced"
+          },
+          "model": {
+            "title": "Model",
+            "type": "string"
+          },
+          "text": {
+            "minLength": 1,
+            "title": "Text",
+            "type": "string"
+          },
+          "use_llm": {
+            "default": false,
+            "title": "Use Llm",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "text",
+          "model"
+        ],
+        "title": "OptimizeRequest",
+        "type": "object"
+      },
       "Provider": {
         "enum": [
           "openai",
@@ -521,6 +1075,61 @@
         "title": "ResultError",
         "type": "object"
       },
+      "ReviewIssueOut": {
+        "properties": {
+          "explanation": {
+            "title": "Explanation",
+            "type": "string"
+          },
+          "kind": {
+            "title": "Kind",
+            "type": "string"
+          },
+          "original": {
+            "title": "Original",
+            "type": "string"
+          },
+          "rewritten": {
+            "title": "Rewritten",
+            "type": "string"
+          }
+        },
+        "required": [
+          "kind",
+          "original",
+          "rewritten",
+          "explanation"
+        ],
+        "title": "ReviewIssueOut",
+        "type": "object"
+      },
+      "ReviewOut": {
+        "description": "Semantic review of a rewrite by a separate Claude call.",
+        "properties": {
+          "equivalent": {
+            "title": "Equivalent",
+            "type": "boolean"
+          },
+          "issues": {
+            "items": {
+              "$ref": "#/components/schemas/ReviewIssueOut"
+            },
+            "title": "Issues",
+            "type": "array"
+          },
+          "model": {
+            "title": "Model",
+            "type": "string"
+          }
+        },
+        "required": [
+          "model",
+          "equivalent",
+          "issues"
+        ],
+        "title": "ReviewOut",
+        "type": "object"
+      },
       "SessionOut": {
         "properties": {
           "user": {
@@ -569,6 +1178,15 @@
         ],
         "title": "SignupRequest",
         "type": "object"
+      },
+      "Status": {
+        "enum": [
+          "passed",
+          "warning",
+          "failed"
+        ],
+        "title": "Status",
+        "type": "string"
       },
       "TextStatsOut": {
         "properties": {
@@ -749,6 +1367,169 @@
           "created_at"
         ],
         "title": "UserOut",
+        "type": "object"
+      },
+      "VerificationOut": {
+        "properties": {
+          "checks": {
+            "items": {
+              "$ref": "#/components/schemas/CategoryCheckOut"
+            },
+            "title": "Checks",
+            "type": "array"
+          },
+          "disclaimer": {
+            "title": "Disclaimer",
+            "type": "string"
+          },
+          "issues": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Issues",
+            "type": "array"
+          },
+          "method": {
+            "const": "deterministic",
+            "default": "deterministic",
+            "title": "Method",
+            "type": "string"
+          },
+          "verdict": {
+            "$ref": "#/components/schemas/Status"
+          }
+        },
+        "required": [
+          "verdict",
+          "disclaimer",
+          "checks",
+          "issues"
+        ],
+        "title": "VerificationOut",
+        "type": "object"
+      },
+      "VerifyOut": {
+        "properties": {
+          "count_kind": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/CountKind"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "llm": {
+            "$ref": "#/components/schemas/LLMStatusOut"
+          },
+          "measurement": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/MeasurementOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "model_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Model Id"
+          },
+          "optimized_tokens": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Optimized Tokens"
+          },
+          "original_tokens": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Original Tokens"
+          },
+          "review": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ReviewOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "verification": {
+            "$ref": "#/components/schemas/VerificationOut"
+          }
+        },
+        "required": [
+          "verification",
+          "model_id",
+          "count_kind",
+          "measurement",
+          "original_tokens",
+          "optimized_tokens",
+          "review",
+          "llm"
+        ],
+        "title": "VerifyOut",
+        "type": "object"
+      },
+      "VerifyRequest": {
+        "properties": {
+          "mode": {
+            "$ref": "#/components/schemas/Mode",
+            "default": "text"
+          },
+          "model": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Model"
+          },
+          "optimized": {
+            "title": "Optimized",
+            "type": "string"
+          },
+          "original": {
+            "minLength": 1,
+            "title": "Original",
+            "type": "string"
+          },
+          "use_llm": {
+            "default": false,
+            "title": "Use Llm",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "original",
+          "optimized"
+        ],
+        "title": "VerifyRequest",
         "type": "object"
       },
       "WordOut": {
@@ -1155,6 +1936,244 @@
         "summary": "List Models",
         "tags": [
           "tokenization"
+        ]
+      }
+    },
+    "/api/v1/optimize/capabilities": {
+      "get": {
+        "description": "Modes, levels and whether Claude rewriting is configured on this server.",
+        "operationId": "optimize_capabilities_api_v1_optimize_capabilities_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CapabilitiesOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Optimize Capabilities",
+        "tags": [
+          "optimization"
+        ]
+      }
+    },
+    "/api/v1/optimize/prompt": {
+      "post": {
+        "description": "Suggest edits for a prompt, leaving code, examples, schemas and variables intact.",
+        "operationId": "optimize_prompt_api_v1_optimize_prompt_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/OptimizeRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OptimizeOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "413": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Request Entity Too Large"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unprocessable Entity"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Too Many Requests"
+          }
+        },
+        "summary": "Optimize Prompt",
+        "tags": [
+          "optimization"
+        ]
+      }
+    },
+    "/api/v1/optimize/text": {
+      "post": {
+        "description": "Suggest meaning-preserving edits for human-readable text.\n\nEvery edit is listed separately against the original, with the tokens it saves on\nthe chosen model's tokenizer and the result of checking it.",
+        "operationId": "optimize_text_api_v1_optimize_text_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/OptimizeRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OptimizeOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "413": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Request Entity Too Large"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unprocessable Entity"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Too Many Requests"
+          }
+        },
+        "summary": "Optimize Text",
+        "tags": [
+          "optimization"
+        ]
+      }
+    },
+    "/api/v1/verify": {
+      "post": {
+        "description": "Check that a rewrite keeps the original's critical information, and count both.",
+        "operationId": "verify_api_v1_verify_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/VerifyRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/VerifyOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "413": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Request Entity Too Large"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unprocessable Entity"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Too Many Requests"
+          }
+        },
+        "summary": "Verify",
+        "tags": [
+          "optimization"
         ]
       }
     }

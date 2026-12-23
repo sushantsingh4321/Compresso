@@ -38,3 +38,17 @@ export type ExpensiveWordOut = Schemas["ExpensiveWordOut"];
 export type RepeatedPhraseOut = Schemas["RepeatedPhraseOut"];
 export type TextStatsOut = Schemas["TextStatsOut"];
 export type CountKind = Schemas["ModelOut"]["count_kind"];
+
+// Optimization and verification (Phase 2)
+export type OptimizeRequest = Schemas["OptimizeRequest"];
+export type OptimizeOut = Schemas["OptimizeOut"];
+export type CandidateOut = Schemas["CandidateOut"];
+export type EditOut = Schemas["EditOut"];
+export type VerificationOut = Schemas["VerificationOut"];
+export type CategoryCheckOut = Schemas["CategoryCheckOut"];
+export type ReviewOut = Schemas["ReviewOut"];
+export type LLMStatusOut = Schemas["LLMStatusOut"];
+export type CapabilitiesOut = Schemas["CapabilitiesOut"];
+export type VerifyRequest = Schemas["VerifyRequest"];
+export type VerifyOut = Schemas["VerifyOut"];
+export type OptimizationLevel = Schemas["OptimizeRequest"]["level"];
