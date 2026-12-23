@@ -304,7 +304,7 @@ export function EditorWorkspace({ initialMode }: { initialMode?: OptimizationMod
         </div>
       </div>
 
-      <div className="grid min-h-0 flex-1 lg:grid-cols-2">
+      <div className="grid min-h-0 flex-1 grid-cols-[minmax(0,1fr)] lg:grid-cols-2">
         {/* Left: original text and its tokens */}
         <section
           aria-label="Original pane"

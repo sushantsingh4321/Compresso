@@ -7,12 +7,15 @@ import type {
   OptimizeOut,
   VerificationOut,
 } from "@compresso/shared-contracts";
+import Link from "next/link";
 import { useEffect, useMemo, useReducer, useRef, useState, type KeyboardEvent } from "react";
 
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Spinner } from "@/components/ui/spinner";
 import type { OptimizationMode } from "@/features/editor/store";
+import { useSaveRun } from "@/features/history/api";
+import { CostComparison } from "@/features/pricing/cost-comparison";
 import { CountKindBadge } from "@/features/tokens/count-kind";
 import { ApiError } from "@/lib/api";
 import { cn } from "@/lib/cn";
@@ -27,7 +30,7 @@ export interface OptimizeResult {
   data: OptimizeOut;
 }
 
-type View = "changes" | "result" | "checks";
+type View = "changes" | "result" | "checks" | "models";
 
 const VERDICT: Record<VerificationOut["verdict"], { label: string; tone: "success" | "warning" | "danger" }> = {
   passed: { label: "checks passed", tone: "success" },
@@ -174,6 +177,8 @@ function CandidateReview({
   const [view, setView] = useState<View>("changes");
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [copied, setCopied] = useState(false);
+  const save = useSaveRun();
+  const [savedText, setSavedText] = useState<string | null>(null);
   const composed = useMemo(() => compose(original, edits, state.decisions), [original, edits, state.decisions]);
   const recalc = useRecalculation(original, composed, candidate.text, mode, data.model_id);
   const atBaseline = composed === candidate.text;
@@ -199,6 +204,24 @@ function CandidateReview({
     } catch {
       setCopied(false);
     }
+  }
+
+  const savedCurrent = savedText === composed;
+
+  function saveResult() {
+    save.mutate(
+      {
+        original,
+        optimized: composed,
+        mode,
+        level: data.level,
+        model: data.model_id,
+        source: candidate.source,
+        edits_total: edits.length,
+        edits_accepted: accepted,
+      },
+      { onSuccess: () => setSavedText(composed) },
+    );
   }
 
   function decide(id: string, decision: Decision) {
@@ -273,6 +296,12 @@ function CandidateReview({
         ))}
       </div>
 
+      {save.isError ? (
+        <p role="alert" className="border-b border-border px-4 py-2 text-[12px] text-danger sm:px-6">
+          Couldn&apos;t save: {save.error instanceof ApiError ? save.error.message : "try again."}
+        </p>
+      ) : null}
+
       {/* Toolbar */}
       <div className="flex flex-wrap items-center gap-1.5 border-b border-border px-4 py-2 sm:px-6">
         <Button size="sm" variant="ghost" onClick={() => dispatch({ type: "all", decision: "accepted" })} disabled={!edits.length}>
@@ -298,6 +327,21 @@ function CandidateReview({
           Redo
         </Button>
         <div className="ml-auto flex items-center gap-1.5">
+          {savedCurrent ? (
+            <Link href="/workspace/history" className="px-2 text-[13px] text-success hover:underline">
+              Saved
+            </Link>
+          ) : (
+            <Button
+              size="sm"
+              variant="ghost"
+              onClick={saveResult}
+              loading={save.isPending}
+              title="Save the original and this result to History"
+            >
+              Save
+            </Button>
+          )}
           <Button size="sm" variant="ghost" onClick={copy}>
             {copied ? "Copied" : "Copy"}
           </Button>
@@ -314,6 +358,7 @@ function CandidateReview({
             ["changes", `Changes (${edits.length})`],
             ["result", "Result"],
             ["checks", "Checks"],
+            ["models", "Models & cost"],
           ] as const
         ).map(([v, label]) => (
           <button
@@ -349,6 +394,8 @@ function CandidateReview({
               {data.llm.status === "not_requested" ? " or a Claude rewrite" : ""}.
             </Message>
           )
+        ) : view === "models" ? (
+          <CostComparison original={original} optimized={composed} />
         ) : view === "result" ? (
           <pre
             className={cn(
