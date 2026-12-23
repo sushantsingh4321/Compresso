@@ -159,7 +159,7 @@ async def _from_key(request: Request, db: AsyncSession, raw: str, secret: str) -
 
     limiter: RateLimiter = request.app.state.api_key_limiter
     request.state.api_usage = {"key_id": key.id, "workspace_id": key.workspace_id}
-    if not limiter.hit(f"key:{key.id}"):
+    if not await limiter.hit(f"key:{key.id}"):
         raise RateLimited("Too many requests for this API key. Wait a minute and try again.")
     if workspace is not None:
         await consume(db, workspace, Metric.API_REQUEST)

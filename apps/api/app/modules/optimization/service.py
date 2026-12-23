@@ -205,7 +205,7 @@ def capabilities(rewriter: Rewriter | None, settings: Settings) -> CapabilitiesO
     )
 
 
-def _llm_gate(
+async def _llm_gate(
     rewriter: Rewriter | None, text_len: int, settings: Settings, limiter: RateLimiter, key: str
 ) -> LLMStatusOut | None:
     """Why the model will not be called, or None if it can be."""
@@ -221,7 +221,7 @@ def _llm_gate(
             model=rewriter.model,
             detail=f"Claude rewriting takes up to {settings.optimizer_llm_max_chars:,} characters.",
         )
-    if not limiter.hit(key):
+    if not await limiter.hit(key):
         return LLMStatusOut(
             status="rate_limited",
             model=rewriter.model,
@@ -295,7 +295,9 @@ async def optimize(
         llm_status = LLMStatusOut(
             status="not_requested", model=rewriter.model if rewriter else None
         )
-    elif (gate := _llm_gate(rewriter, len(text), settings, llm_limiter, user_key)) is not None:
+    elif (
+        gate := await _llm_gate(rewriter, len(text), settings, llm_limiter, user_key)
+    ) is not None:
         llm_status = gate
     else:
         assert rewriter is not None
@@ -391,7 +393,7 @@ async def verify(
             status="not_requested", model=rewriter.model if rewriter else None
         )
     elif (
-        gate := _llm_gate(rewriter, len(body.original), settings, llm_limiter, user_key)
+        gate := await _llm_gate(rewriter, len(body.original), settings, llm_limiter, user_key)
     ) is not None:
         llm_status = gate
     else:
