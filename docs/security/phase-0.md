@@ -1,0 +1,24 @@
+# Security notes — Phase 0
+
+## Implemented
+- Argon2id password hashing (argon2-cffi defaults), transparent rehash on login when parameters change.
+- Login timing equalised for unknown emails; identical error message for unknown email and wrong password.
+- Server-side sessions; only HMAC of the token stored; revocation on logout; suspended users lose access immediately.
+- Cookies: `HttpOnly`, `SameSite=Lax`, `Secure` enforced outside development (startup fails otherwise).
+- CSRF: Origin/Referer allow-list for cookie-authenticated writes.
+- No CORS policy: the API is same-origin behind the Next.js rewrite.
+- Validation errors never echo submitted values (passwords).
+- Structured logs exclude bodies, cookies and auth headers; every response carries `X-Request-ID`.
+- Security headers on the web app: `X-Frame-Options: DENY`, `nosniff`, `Referrer-Policy`, `Permissions-Policy`.
+- Post-login redirect (`?next=`) restricted to same-site relative paths.
+- Rate limiting on signup (per IP) and login (per IP and per account).
+- Staging/production refuse to start with the development session secret.
+
+## Known limitations (tracked)
+| Limitation | Planned fix |
+| --- | --- |
+| Rate limiter is in-memory: correct for one API process only. | Redis backend before running >1 replica (Phase 5). |
+| Per-IP limits trust `X-Forwarded-For`, which the Next.js rewrite passes through if the client sets it, so per-IP signup limits can be bypassed. Per-account login limits cannot. | Configure the trusted proxy chain (CloudFront → ALB → web → API) and derive the client IP from the rightmost trusted hop (Phase 7). |
+| Email verification, password reset, OAuth not implemented. Duplicate-email signup returns 409 (reveals that an account exists). | Phase 4, with verification-email flow replacing the 409. |
+| No Content-Security-Policy yet. | Add nonce-based CSP once third-party scripts are known (Phase 7). |
+| Expired session rows are not purged. | Scheduled cleanup job with the worker infrastructure (Phase 2). |

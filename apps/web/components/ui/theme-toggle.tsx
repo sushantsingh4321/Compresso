@@ -1,0 +1,56 @@
+"use client";
+
+import { useSyncExternalStore } from "react";
+
+import { applyTheme, readTheme, type Theme } from "@/lib/theme";
+
+import { Segmented } from "./segmented";
+
+const listeners = new Set<() => void>();
+function subscribe(cb: () => void) {
+  listeners.add(cb);
+  return () => listeners.delete(cb);
+}
+function setTheme(theme: Theme) {
+  applyTheme(theme);
+  listeners.forEach((l) => l());
+}
+
+export function useTheme(): [Theme, (t: Theme) => void] {
+  const theme = useSyncExternalStore(subscribe, readTheme, () => "dark" as Theme);
+  return [theme, setTheme];
+}
+
+const OPTIONS = [
+  { value: "dark", label: "Dark" },
+  { value: "light", label: "Light" },
+] as const;
+
+export function ThemeToggle() {
+  const [theme, set] = useTheme();
+  return <Segmented label="Theme" options={OPTIONS} value={theme} onChange={set} />;
+}
+
+export function ThemeIconButton() {
+  const [theme, set] = useTheme();
+  const next = theme === "dark" ? "light" : "dark";
+  return (
+    <button
+      type="button"
+      onClick={() => set(next)}
+      aria-label={`Switch to ${next} theme`}
+      className="inline-flex size-8 items-center justify-center rounded-md text-fg-muted transition-colors hover:bg-surface-2 hover:text-fg"
+    >
+      {theme === "dark" ? (
+        <svg viewBox="0 0 16 16" className="size-4" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true">
+          <circle cx="8" cy="8" r="3" />
+          <path d="M8 1.5v1.5M8 13v1.5M1.5 8H3M13 8h1.5M3.4 3.4l1 1M11.6 11.6l1 1M3.4 12.6l1-1M11.6 4.4l1-1" strokeLinecap="round" />
+        </svg>
+      ) : (
+        <svg viewBox="0 0 16 16" className="size-4" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true">
+          <path d="M13.5 9.5A5.5 5.5 0 0 1 6.5 2.5a5.5 5.5 0 1 0 7 7Z" strokeLinejoin="round" />
+        </svg>
+      )}
+    </button>
+  );
+}

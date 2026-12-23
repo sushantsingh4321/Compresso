@@ -1,0 +1,52 @@
+# Compresso
+
+**Same Meaning. Fewer Tokens.**
+
+Compresso shows how tokenizers split text, finds expressions that cost more tokens than they
+need to, and rewrites them only when the meaning is verified to survive.
+
+> **Status:** Phase 0 (engineering foundation, accounts, design system and workspace shell).
+> Tokenization (Phase 1) and optimization (Phase 2) are **not built yet**, and the UI says so
+> wherever they would appear. See [docs/architecture/overview.md](docs/architecture/overview.md).
+
+## Repository
+
+```
+apps/
+  api/        FastAPI · SQLAlchemy 2 (async) · Alembic · Pydantic v2   (Python 3.12, uv)
+  web/        Next.js 16 App Router · React 19 · Tailwind 4 · TanStack Query · Zustand
+packages/
+  shared-contracts/   TypeScript types generated from the API's OpenAPI schema
+infrastructure/       Dockerfiles (Terraform/AWS arrive in Phase 7)
+docs/                 Architecture, development, security, deployment
+```
+
+## Quick start
+
+Requirements: Node ≥ 20.9, [uv](https://docs.astral.sh/uv/), and PostgreSQL (or Docker).
+
+```bash
+npm install                                  # web + shared packages
+(cd apps/api && uv sync)                     # API (installs Python 3.12 if needed)
+
+docker compose up -d postgres                # or point COMPRESSO_DATABASE_URL at your own
+(cd apps/api && uv run alembic upgrade head)
+
+(cd apps/api && uv run uvicorn app.main:app --reload --port 8000)   # terminal 1
+npm run dev:web                                                    # terminal 2
+```
+
+Open http://localhost:3000. API docs generated from the code: http://localhost:3000/api/docs.
+
+Full instructions: [docs/development/setup.md](docs/development/setup.md).
+
+## Checks
+
+| What | Command |
+| --- | --- |
+| API lint / format / types | `cd apps/api && uv run ruff check . && uv run ruff format --check . && uv run mypy app` |
+| API tests | `cd apps/api && uv run pytest` |
+| Web types / lint / unit tests | `npm run typecheck && npm run lint && npm run test:web` |
+| Web build | `npm run build:web` |
+| End-to-end (needs both servers running) | `cd apps/web && npx playwright test` |
+| Regenerate API types | `npm run generate -w @compresso/shared-contracts` |

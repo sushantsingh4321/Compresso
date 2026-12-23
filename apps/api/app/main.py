@@ -1,0 +1,59 @@
+"""FastAPI application factory."""
+
+from __future__ import annotations
+
+from collections.abc import AsyncIterator
+from contextlib import asynccontextmanager
+
+from fastapi import FastAPI
+
+from app.api.v1.router import api_router
+from app.core.config import Settings, get_settings
+from app.core.csrf import OriginCheckMiddleware
+from app.core.db import Database
+from app.core.errors import install_error_handlers
+from app.core.logging import RequestContextMiddleware, configure_logging
+from app.core.rate_limit import InMemoryRateLimiter
+
+
+def create_app(settings: Settings | None = None) -> FastAPI:
+    settings = settings or get_settings()
+    settings.validate_for_runtime()
+    configure_logging(settings.log_level, json=settings.log_json)
+
+    database = Database(settings.database_url, echo=settings.database_echo)
+
+    @asynccontextmanager
+    async def lifespan(_: FastAPI) -> AsyncIterator[None]:
+        yield
+        await database.dispose()
+
+    app = FastAPI(
+        title=settings.app_name,
+        version=settings.version,
+        description="Compresso — Same Meaning. Fewer Tokens.",
+        lifespan=lifespan,
+        docs_url="/api/docs",
+        redoc_url=None,
+        openapi_url="/api/openapi.json",
+    )
+    app.state.settings = settings
+    app.state.db = database
+    app.state.auth_limiter = InMemoryRateLimiter(
+        limit=settings.auth_rate_limit_attempts,
+        window_seconds=settings.auth_rate_limit_window_seconds,
+    )
+
+    install_error_handlers(app)
+    # Order: last added runs first. Request context must wrap everything.
+    app.add_middleware(
+        OriginCheckMiddleware,
+        allowed_origins=settings.allowed_origins,
+        cookie_name=settings.session_cookie_name,
+    )
+    app.add_middleware(RequestContextMiddleware)
+    app.include_router(api_router)
+    return app
+
+
+app = create_app()

@@ -1,0 +1,69 @@
+# Architecture overview
+
+## Request path
+
+```
+Browser ──► Next.js (apps/web) ──/api/* rewrite──► FastAPI (apps/api) ──► PostgreSQL
+              │ proxy.ts: optimistic redirect for /workspace/* when no session cookie
+```
+
+The browser only ever talks to the web origin. `next.config.ts` rewrites `/api/*` to the
+FastAPI service (`COMPRESSO_API_ORIGIN`). Consequences:
+
+- The session cookie is first-party and `SameSite=Lax`; the API needs no CORS policy at all.
+- `/api/docs` and `/api/openapi.json` are served through the same origin.
+
+## Decisions (Phase 0)
+
+### ADR-001 — Server-side sessions owned by the API
+Opaque 256-bit tokens in an `HttpOnly`, `SameSite=Lax` cookie (`Secure` outside development).
+The database stores only `HMAC-SHA256(COMPRESSO_SESSION_SECRET, token)`, so a database leak does
+not yield usable sessions. Sessions are revocable (logout sets `revoked_at`) and expire after
+`COMPRESSO_SESSION_TTL_HOURS`. Chosen over JWTs because revocation and suspension must take
+effect immediately.
+
+### ADR-002 — CSRF defence: SameSite + Origin verification
+`OriginCheckMiddleware` rejects any non-GET request that carries the session cookie unless its
+`Origin` (or `Referer`) is in `COMPRESSO_ALLOWED_ORIGINS`. Requests without the cookie (future
+API-key clients) are unaffected.
+
+### ADR-003 — Client-rendered workspace
+With Next.js `cacheComponents`, reading cookies on the server forces Suspense boundaries around
+every session read. In Phase 0 the workspace reads the session client-side via TanStack Query
+(`GET /api/v1/auth/me`); every page is a static shell. `proxy.ts` only redirects visitors who have
+no cookie. **Authorization is enforced by the API on every request**, never by the web tier.
+
+### ADR-004 — Contracts generated from the implementation
+`packages/shared-contracts/src/openapi.ts` is generated from FastAPI's OpenAPI output. CI
+regenerates it and fails on any diff, so the web app cannot drift from the API, and no endpoint
+is documented that does not exist.
+
+### ADR-005 — Honest placeholders
+Capabilities from later phases render `NotYetBuilt` with the phase from `lib/roadmap.ts`. No
+sample numbers, simulated results or look-alike disabled UIs. The editor shows real character,
+word and line counts (computed with `Intl.Segmenter`); token counts say “needs tokenizer” until
+Phase 1 provides real ones.
+
+### ADR-006 — Portable schema
+Models use SQLAlchemy's generic `Uuid`, `DateTime(timezone=True)` and named enums so the same
+Alembic history runs on PostgreSQL (production, CI) and SQLite (fast unit tests). CI applies the
+migrations to real PostgreSQL (up, down, up, `alembic check`).
+
+## Data model (Phase 0)
+
+| Table | Purpose |
+| --- | --- |
+| `users` | Email (lower-cased, unique), Argon2id `password_hash` (nullable for future OAuth-only users), status |
+| `oauth_accounts` | Google/GitHub identities (unique `provider + provider_user_id`); populated in Phase 4 |
+| `workspaces` | One `personal` workspace created at signup |
+| `user_sessions` | Hashed browser-session tokens with expiry and revocation |
+
+## Error schema
+
+Every non-2xx response from the API has the same shape:
+
+```json
+{ "error": { "code": "invalid_credentials", "message": "…", "details": null, "request_id": "…" } }
+```
+
+`request_id` matches the `X-Request-ID` response header and the API's structured log line.

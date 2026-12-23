@@ -1,0 +1,40 @@
+# Local development stack. Production runs on AWS (see docs/deployment).
+services:
+  postgres:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_USER: compresso
+      POSTGRES_PASSWORD: compresso
+      POSTGRES_DB: compresso
+    ports: ["5432:5432"]
+    volumes: [pgdata:/var/lib/postgresql/data]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U compresso"]
+      interval: 5s
+      retries: 10
+
+  # Not used by Phase 0 code; provisioned now for rate limiting and jobs (Phases 2 and 5).
+  redis:
+    image: redis:7-alpine
+    ports: ["6379:6379"]
+
+  api:
+    build: { context: ., dockerfile: infrastructure/docker/api.Dockerfile }
+    environment:
+      COMPRESSO_DATABASE_URL: postgresql+asyncpg://compresso:compresso@postgres:5432/compresso
+      COMPRESSO_ALLOWED_ORIGINS: http://localhost:3000
+      FORWARDED_ALLOW_IPS: "*"
+    command: sh -c "alembic upgrade head && uvicorn app.main:app --host 0.0.0.0 --port 8000 --proxy-headers --forwarded-allow-ips='*'"
+    ports: ["8000:8000"]
+    depends_on:
+      postgres: { condition: service_healthy }
+
+  web:
+    build: { context: ., dockerfile: infrastructure/docker/web.Dockerfile }
+    environment:
+      COMPRESSO_API_ORIGIN: http://api:8000
+    ports: ["3000:3000"]
+    depends_on: [api]
+
+volumes:
+  pgdata:

@@ -1,0 +1,108 @@
+@import "tailwindcss";
+
+/*
+ * Compresso design tokens.
+ * Dark is the default theme; light is applied with <html data-theme="light">.
+ * Components use the semantic names below, never raw colours.
+ */
+:root {
+  color-scheme: dark;
+  --bg: #0a0a0c;
+  --surface: #101013;
+  --surface-2: #16161a;
+  --surface-3: #1d1d22;
+  --border: #24242b;
+  --border-strong: #33333c;
+  --fg: #ececf1;
+  --fg-muted: #a0a0ab;
+  --fg-subtle: #6e6e79;
+  --accent: #8d7cf8;
+  --accent-hover: #9d8ffa;
+  --accent-fg: #0b0914;
+  --accent-soft: rgb(141 124 248 / 0.12);
+  --accent-ring: rgb(141 124 248 / 0.45);
+  --success: #4cc38a;
+  --warning: #e5b94e;
+  --danger: #f2555a;
+  --danger-soft: rgb(242 85 90 / 0.12);
+}
+
+[data-theme="light"] {
+  color-scheme: light;
+  --bg: #fafafb;
+  --surface: #ffffff;
+  --surface-2: #f3f3f6;
+  --surface-3: #ebebef;
+  --border: #e4e4e9;
+  --border-strong: #d2d2da;
+  --fg: #111116;
+  --fg-muted: #5b5b66;
+  --fg-subtle: #8a8a95;
+  --accent: #6b55e8;
+  --accent-hover: #5c45dd;
+  --accent-fg: #ffffff;
+  --accent-soft: rgb(107 85 232 / 0.09);
+  --accent-ring: rgb(107 85 232 / 0.35);
+  --success: #1f9d63;
+  --warning: #b7861a;
+  --danger: #d9363e;
+  --danger-soft: rgb(217 54 62 / 0.08);
+}
+
+@theme inline {
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-surface-2: var(--surface-2);
+  --color-surface-3: var(--surface-3);
+  --color-border: var(--border);
+  --color-border-strong: var(--border-strong);
+  --color-fg: var(--fg);
+  --color-fg-muted: var(--fg-muted);
+  --color-fg-subtle: var(--fg-subtle);
+  --color-accent: var(--accent);
+  --color-accent-hover: var(--accent-hover);
+  --color-accent-fg: var(--accent-fg);
+  --color-accent-soft: var(--accent-soft);
+  --color-accent-ring: var(--accent-ring);
+  --color-success: var(--success);
+  --color-warning: var(--warning);
+  --color-danger: var(--danger);
+  --color-danger-soft: var(--danger-soft);
+  --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, SFMono-Regular, monospace;
+  --radius-sm: 4px;
+  --radius-md: 6px;
+  --radius-lg: 8px;
+}
+
+@layer base {
+  html {
+    background: var(--bg);
+    color: var(--fg);
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+  body {
+    font-family: var(--font-sans);
+    font-feature-settings: "ss01", "cv11";
+  }
+  ::selection {
+    background: var(--accent-soft);
+    color: var(--fg);
+  }
+  :focus-visible {
+    outline: 2px solid var(--accent-ring);
+    outline-offset: 2px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

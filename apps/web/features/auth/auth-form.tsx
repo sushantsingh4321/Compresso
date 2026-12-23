@@ -1,0 +1,125 @@
+"use client";
+
+import { PASSWORD_MAX_LENGTH, PASSWORD_MIN_LENGTH } from "@compresso/shared-contracts";
+import { zodResolver } from "@hookform/resolvers/zod";
+import Link from "next/link";
+import { useRouter, useSearchParams } from "next/navigation";
+import { useForm } from "react-hook-form";
+import { z } from "zod";
+
+import { Button } from "@/components/ui/button";
+import { TextField } from "@/components/ui/field";
+import { ApiError } from "@/lib/api";
+
+import { safeNext, useLogin, useSignup } from "./session";
+
+const loginSchema = z.object({
+  email: z.email("Enter a valid email address."),
+  password: z.string().min(1, "Enter your password.").max(PASSWORD_MAX_LENGTH),
+});
+
+const signupSchema = z.object({
+  display_name: z.string().trim().max(120, "Use 120 characters or fewer.").optional(),
+  email: z.email("Enter a valid email address."),
+  password: z
+    .string()
+    .min(PASSWORD_MIN_LENGTH, `Use at least ${PASSWORD_MIN_LENGTH} characters.`)
+    .max(PASSWORD_MAX_LENGTH, `Use ${PASSWORD_MAX_LENGTH} characters or fewer.`),
+});
+
+type LoginValues = z.infer<typeof loginSchema>;
+type SignupValues = z.infer<typeof signupSchema>;
+
+function messageFor(error: unknown): string | null {
+  if (!error) return null;
+  if (error instanceof ApiError) return error.message;
+  return "Something went wrong. Try again.";
+}
+
+function FormError({ error }: { error: unknown }) {
+  const message = messageFor(error);
+  if (!message) return null;
+  return (
+    <div role="alert" className="rounded-md border border-danger/30 bg-danger-soft px-3 py-2 text-[13px] text-danger">
+      {message}
+    </div>
+  );
+}
+
+export function LoginForm() {
+  const router = useRouter();
+  const next = safeNext(useSearchParams().get("next"));
+  const login = useLogin();
+  const form = useForm<LoginValues>({ resolver: zodResolver(loginSchema) });
+
+  const onSubmit = form.handleSubmit(async (values) => {
+    try {
+      await login.mutateAsync(values);
+      router.replace(next);
+    } catch {
+      // Rendered from login.error.
+    }
+  });
+
+  return (
+    <form onSubmit={onSubmit} noValidate className="flex flex-col gap-4">
+      <FormError error={login.error} />
+      <TextField label="Email" type="email" autoComplete="email" autoFocus error={form.formState.errors.email?.message} {...form.register("email")} />
+      <TextField label="Password" type="password" autoComplete="current-password" error={form.formState.errors.password?.message} {...form.register("password")} />
+      <Button type="submit" variant="primary" loading={login.isPending} className="mt-1">
+        Sign in
+      </Button>
+      <p className="text-center text-[13px] text-fg-muted">
+        New to Compresso?{" "}
+        <Link href={`/signup${next !== "/workspace" ? `?next=${encodeURIComponent(next)}` : ""}`} className="text-fg underline-offset-4 hover:underline">
+          Create an account
+        </Link>
+      </p>
+    </form>
+  );
+}
+
+export function SignupForm() {
+  const router = useRouter();
+  const next = safeNext(useSearchParams().get("next"));
+  const signup = useSignup();
+  const form = useForm<SignupValues>({ resolver: zodResolver(signupSchema) });
+
+  const onSubmit = form.handleSubmit(async (values) => {
+    try {
+      await signup.mutateAsync({
+        email: values.email,
+        password: values.password,
+        display_name: values.display_name || null,
+      });
+      router.replace(next);
+    } catch {
+      // Rendered from signup.error.
+    }
+  });
+
+  return (
+    <form onSubmit={onSubmit} noValidate className="flex flex-col gap-4">
+      <FormError error={signup.error} />
+      <TextField label="Name (optional)" autoComplete="name" autoFocus error={form.formState.errors.display_name?.message} {...form.register("display_name")} />
+      <TextField label="Email" type="email" autoComplete="email" error={form.formState.errors.email?.message} {...form.register("email")} />
+      <TextField
+        label="Password"
+        type="password"
+        autoComplete="new-password"
+        hint={`At least ${PASSWORD_MIN_LENGTH} characters.`}
+        error={form.formState.errors.password?.message}
+        {...form.register("password")}
+      />
+      <Button type="submit" variant="primary" loading={signup.isPending} className="mt-1">
+        Create account
+      </Button>
+      <p className="text-center text-[13px] text-fg-muted">
+        Already have an account?{" "}
+        <Link href="/login" className="text-fg underline-offset-4 hover:underline">
+          Sign in
+        </Link>
+      </p>
+    </form>
+  );
+}
