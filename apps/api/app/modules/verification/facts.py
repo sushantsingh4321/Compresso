@@ -85,10 +85,23 @@ _negation_words = _synonym_extractor(FactKind.NEGATION, NEGATIONS)
 _NT = regex.compile(r"(?<=\w)n['\u2019]t\b", FLAGS)
 
 
+#: "not ever" is "never"; "do not hesitate to (ask)" is an invitation, not a prohibition.
+_EVER = regex.compile(r"\s+ever\b", FLAGS)
+_HESITATE = regex.compile(r"\s+hesitate\b", FLAGS)
+
+
 def _negations(text: str) -> Iterator[Fact]:
-    yield from _negation_words(text)
-    for m in _NT.finditer(text):
-        yield Fact(FactKind.NEGATION, "not", m.start(), m.end())
+    found = list(_negation_words(text))
+    found += [Fact(FactKind.NEGATION, "not", m.start(), m.end()) for m in _NT.finditer(text)]
+    for fact in found:
+        if fact.value != "not":
+            yield fact
+        elif _HESITATE.match(text, fact.end):
+            continue
+        elif _EVER.match(text, fact.end):
+            yield Fact(FactKind.NEGATION, "never", fact.start, fact.end)
+        else:
+            yield fact
 
 
 # --- conditions and constraints -------------------------------------------------------
@@ -155,7 +168,24 @@ FORMATS: dict[str, list[str]] = {
     "plain text": ["plain text"],
 }
 
-_conditions = _synonym_extractor(FactKind.CONDITION, CONDITIONS)
+_condition_words = _synonym_extractor(FactKind.CONDITION, CONDITIONS)
+#: "else" after a pronoun ("anything else", "someone else") means "other", not "otherwise".
+_OTHER_ELSE = regex.compile(
+    r"\b(?:any|some|no|every|what|who|whom|where|how|anything|something|nothing|everything"
+    r"|anyone|someone|everyone|nobody|somebody|anybody|everybody|anywhere|somewhere"
+    r"|nowhere|everywhere|little|much)\s+$",
+    FLAGS,
+)
+
+
+def _conditions(text: str) -> Iterator[Fact]:
+    for fact in _condition_words(text):
+        if fact.value == "otherwise" and text[fact.start : fact.end].lower() == "else":
+            if _OTHER_ELSE.search(text, max(0, fact.start - 20), fact.start):
+                continue
+        yield fact
+
+
 _constraints = _synonym_extractor(FactKind.CONSTRAINT, CONSTRAINTS)
 _formats = _synonym_extractor(FactKind.FORMAT, FORMATS)
 

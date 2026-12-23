@@ -75,6 +75,19 @@ class Meter:
         return before - after
 
 
+async def _best_replacement(meter: Meter, text: str, edit: Edit) -> int:
+    """Tokens the edit saves. With alternatives (ordered from the most common sense),
+    the first replacement that saves tokens with this tokenizer is kept."""
+    first = edit.replacement
+    for option in [first, *edit.alternatives]:
+        edit.replacement = option
+        saved = await meter.edit_savings(text, edit)
+        if saved > 0:
+            return saved
+    edit.replacement = first
+    return 0
+
+
 def _model(model_id: str) -> ModelSpec:
     if model_id not in MODELS:
         raise UnknownModel(f"Unknown model: {model_id}", details={"models": [model_id]})
@@ -126,7 +139,8 @@ def _edit_out(prefix: str, i: int, e: Edit, saved: int | None, u16: list[int]) -
         reason=e.reason,
         tokens_saved=saved,
         issues=e.issues,
-        default_accepted=e.safe,
+        needs_review=e.needs_review,
+        default_accepted=e.default_accepted,
     )
 
 
@@ -138,7 +152,7 @@ async def _candidate(
     prefix: str,
     u16: list[int],
 ) -> CandidateOut:
-    accepted = [e for e in edits if e.safe]
+    accepted = [e for e in edits if e.default_accepted]
     result = engine.apply(text, accepted)
     verification = await asyncio.to_thread(compare, text, result)
     token_count = await meter.count_or_none(result) if meter else None
@@ -279,11 +293,14 @@ async def optimize(
     skipped_no_savings = 0
     for edit in proposed:
         if meter and meter.local:
-            saved = await meter.edit_savings(text, edit)
+            saved = await _best_replacement(meter, text, edit)
             if saved <= 0:
                 skipped_no_savings += 1
                 continue
             rule_savings.append(saved)
+        elif edit.needs_review:
+            # A dictionary swap is only worth suggesting when its saving is measured.
+            continue
         else:
             rule_savings.append(None)
         rule_edits.append(edit)
