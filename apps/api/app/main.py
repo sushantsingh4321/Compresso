@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import os
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
 
@@ -14,6 +15,8 @@ from app.core.db import Database
 from app.core.errors import install_error_handlers
 from app.core.logging import RequestContextMiddleware, configure_logging
 from app.core.rate_limit import InMemoryRateLimiter
+from app.modules.tokenization.assets import AssetStore
+from app.modules.tokenization.registry import TokenizerRegistry
 
 
 def create_app(settings: Settings | None = None) -> FastAPI:
@@ -43,6 +46,16 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         limit=settings.auth_rate_limit_attempts,
         window_seconds=settings.auth_rate_limit_window_seconds,
     )
+
+    app.state.analyze_limiter = InMemoryRateLimiter(
+        limit=settings.analyze_rate_limit_per_minute, window_seconds=60
+    )
+    app.state.tokenizers = TokenizerRegistry(
+        AssetStore(settings.tokenizer_cache_dir, auto_download=settings.tokenizer_auto_download),
+        settings.anthropic_api_key.get_secret_value() if settings.anthropic_api_key else None,
+    )
+    # tiktoken caches its encoding files here too (read at first use).
+    os.environ.setdefault("TIKTOKEN_CACHE_DIR", str(settings.tokenizer_cache_dir / "tiktoken"))
 
     install_error_handlers(app)
     # Order: last added runs first. Request context must wrap everything.
