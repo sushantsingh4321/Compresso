@@ -11,6 +11,8 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.core.errors import AppError, NotAuthenticated
 from app.core.security import verify_password
 from app.models import (
+    ApiKey,
+    ApiUsage,
     OAuthAccount,
     OptimizationRun,
     Project,
@@ -91,6 +93,13 @@ async def export(db: AsyncSession, user: User) -> dict[str, Any]:
     )
     sessions = list(await db.scalars(select(UserSession).where(UserSession.user_id == user.id)))
     oauth = list(await db.scalars(select(OAuthAccount).where(OAuthAccount.user_id == user.id)))
+    api_keys = list(await db.scalars(select(ApiKey).where(ApiKey.workspace_id.in_(ids))))
+    usage_rows = int(
+        await db.scalar(
+            select(func.count()).select_from(ApiUsage).where(ApiUsage.workspace_id.in_(ids))
+        )
+        or 0
+    )
     return {
         "format": EXPORT_FORMAT,
         "exported_at": utcnow().isoformat(),
@@ -135,6 +144,20 @@ async def export(db: AsyncSession, user: User) -> dict[str, Any]:
             }
             for p in projects
         ],
+        "api_keys": [
+            {
+                "id": str(k.id),
+                "name": k.name,
+                "prefix": k.prefix,
+                "created_at": _iso(k.created_at),
+                "expires_at": _iso(k.expires_at),
+                "last_used_at": _iso(k.last_used_at),
+                "revoked_at": _iso(k.revoked_at),
+            }
+            for k in api_keys
+        ],
+        #: Usage rows hold method, route, status, duration and size only; see /developer/usage.
+        "api_usage_records": usage_rows,
         "saved_results": [
             {
                 "id": str(r.id),
@@ -175,6 +198,9 @@ async def delete_account(db: AsyncSession, user: User, body: DeleteAccountReques
     ids = list(await db.scalars(select(Workspace.id).where(Workspace.owner_user_id == user.id)))
     await db.execute(delete(OptimizationRun).where(OptimizationRun.workspace_id.in_(ids)))
     await db.execute(delete(OptimizationRun).where(OptimizationRun.user_id == user.id))
+    await db.execute(delete(ApiUsage).where(ApiUsage.workspace_id.in_(ids)))
+    await db.execute(delete(ApiKey).where(ApiKey.workspace_id.in_(ids)))
+    await db.execute(delete(ApiKey).where(ApiKey.created_by == user.id))
     await db.execute(delete(Project).where(Project.workspace_id.in_(ids)))
     await db.execute(delete(Workspace).where(Workspace.id.in_(ids)))
     await db.execute(delete(UserSession).where(UserSession.user_id == user.id))
