@@ -19,6 +19,7 @@ dependencies = [
     "pypdf>=7.4.2",
     "python-docx>=1.2.0",
     "python-multipart>=0.0.37",
+    "redis>=5",
     "regex>=2026.12.19",
     "sentencepiece>=0.2.3",
     "sqlalchemy[asyncio]>=2",
@@ -31,6 +32,7 @@ dependencies = [
 [dependency-groups]
 dev = [
     "aiosqlite>=0.22.1",
+    "fakeredis>=2.42.0",
     "httpx>=0.29.0",
     "mypy>=2.5.0",
     "pytest>=9.2.0",

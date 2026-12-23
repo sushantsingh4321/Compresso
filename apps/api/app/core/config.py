@@ -8,6 +8,7 @@ from typing import Annotated, Literal
 
 from pydantic import Field, SecretStr, field_validator
 from pydantic_settings import BaseSettings, NoDecode, SettingsConfigDict
+from sqlalchemy.engine import make_url
 
 Environment = Literal["development", "test", "staging", "production"]
 
@@ -31,6 +32,9 @@ class Settings(BaseSettings):
     log_json: bool = False
 
     database_url: str = "postgresql+asyncpg://compresso:compresso@localhost:5432/compresso"
+    #: Overrides the password in database_url, so the URL can be plain configuration and
+    #: the password a secret (as on AWS, where it comes from Secrets Manager).
+    database_password: SecretStr | None = None
     database_echo: bool = False
 
     # Origins allowed to make state-changing, cookie-authenticated requests.
@@ -74,6 +78,12 @@ class Settings(BaseSettings):
     oauth_github_client_id: str | None = None
     oauth_github_client_secret: SecretStr | None = None
 
+    # Send Strict-Transport-Security. Only when the API is reached over HTTPS only.
+    hsts: bool = False
+
+    # Shared rate-limit store. Required to run more than one API replica.
+    redis_url: SecretStr | None = None
+
     # Developer API keys (Authorization: Bearer cmp_...).
     api_key_rate_limit_per_minute: int = 60
     api_keys_per_workspace: int = 25
@@ -88,6 +98,29 @@ class Settings(BaseSettings):
         if isinstance(value, str):
             return [o.strip().rstrip("/") for o in value.split(",") if o.strip()]
         return value
+
+    @field_validator(
+        "database_password",
+        "anthropic_api_key",
+        "redis_url",
+        "oauth_google_client_id",
+        "oauth_google_client_secret",
+        "oauth_github_client_id",
+        "oauth_github_client_secret",
+        mode="before",
+    )
+    @classmethod
+    def _empty_is_unset(cls, value: object) -> object:
+        # Secret stores and env files often hold "" for "not configured".
+        return None if isinstance(value, str) and not value.strip() else value
+
+    @property
+    def database_dsn(self) -> str:
+        """database_url with database_password applied, if set."""
+        if self.database_password is None:
+            return self.database_url
+        url = make_url(self.database_url).set(password=self.database_password.get_secret_value())
+        return url.render_as_string(hide_password=False)
 
     @property
     def is_production_like(self) -> bool:
@@ -104,6 +137,10 @@ class Settings(BaseSettings):
             problems.append("COMPRESSO_SESSION_SECRET must be at least 32 characters")
         if not self.session_cookie_secure:
             problems.append("COMPRESSO_SESSION_COOKIE_SECURE must be true")
+        if not self.public_web_url.startswith("https://"):
+            problems.append("COMPRESSO_PUBLIC_WEB_URL must be an https:// URL")
+        if any(not o.startswith("https://") for o in self.allowed_origins):
+            problems.append("COMPRESSO_ALLOWED_ORIGINS must all be https:// origins")
         if problems:
             raise RuntimeError("Invalid configuration: " + "; ".join(problems))
 
