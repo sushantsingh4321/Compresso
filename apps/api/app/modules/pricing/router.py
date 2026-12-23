@@ -5,7 +5,7 @@ from fastapi import APIRouter, Request
 from app.api.deps import SettingsDep
 from app.core.errors import ErrorResponse, PayloadTooLarge, RateLimited
 from app.core.rate_limit import RateLimiter
-from app.modules.auth.deps import CurrentUser
+from app.modules.developer.keys import CurrentPrincipal
 from app.modules.pricing import service
 from app.modules.pricing.schemas import CompareOut, CompareRequest, PricingOut
 
@@ -29,7 +29,7 @@ async def list_pricing() -> PricingOut:
     },
 )
 async def compare(
-    body: CompareRequest, request: Request, user: CurrentUser, settings: SettingsDep
+    body: CompareRequest, request: Request, principal: CurrentPrincipal, settings: SettingsDep
 ) -> CompareOut:
     """Count a text (and optionally its rewrite) with each model's own tokenizer.
 
@@ -43,6 +43,6 @@ async def compare(
             details={"max_chars": settings.analyze_max_chars},
         )
     limiter: RateLimiter = request.app.state.analyze_limiter
-    if not limiter.hit(f"compare:{user.id}"):
+    if not limiter.hit(f"compare:{principal.user.id}"):
         raise RateLimited("Too many comparison requests. Wait a moment and try again.")
     return await service.compare(request.app.state.tokenizers, body)

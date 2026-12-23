@@ -15,6 +15,7 @@ from app.core.db import Database
 from app.core.errors import install_error_handlers
 from app.core.logging import RequestContextMiddleware, configure_logging
 from app.core.rate_limit import InMemoryRateLimiter
+from app.modules.developer.usage import UsageMiddleware
 from app.modules.optimization.llm import AnthropicRewriter
 from app.modules.tokenization.assets import AssetStore
 from app.modules.tokenization.registry import TokenizerRegistry
@@ -69,6 +70,9 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.state.rewriter = (
         AnthropicRewriter(anthropic_key, settings.optimizer_llm_model) if anthropic_key else None
     )
+    app.state.api_key_limiter = InMemoryRateLimiter(
+        limit=settings.api_key_rate_limit_per_minute, window_seconds=60
+    )
     # Outbound client for OAuth token and profile requests; created on first use.
     app.state.oauth_http = None
     # tiktoken caches its encoding files here too (read at first use).
@@ -76,6 +80,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
 
     install_error_handlers(app)
     # Order: last added runs first. Request context must wrap everything.
+    app.add_middleware(UsageMiddleware)
     app.add_middleware(
         OriginCheckMiddleware,
         allowed_origins=settings.allowed_origins,
