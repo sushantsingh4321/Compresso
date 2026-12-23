@@ -80,3 +80,10 @@ export type DeleteAccountRequest = Schemas["DeleteAccountRequest"];
 export type OAuthProvidersOut = Schemas["OAuthProvidersOut"];
 export type OAuthProviderOut = Schemas["OAuthProviderOut"];
 export type SignInMethodsOut = Schemas["SignInMethodsOut"];
+
+// Developer platform (Phase 5)
+export type ApiKeyOut = Schemas["ApiKeyOut"];
+export type CreatedKeyOut = Schemas["CreatedKeyOut"];
+export type ApiKeyListOut = Schemas["ApiKeyListOut"];
+export type CreateKeyRequest = Schemas["CreateKeyRequest"];
+export type UsageOut = Schemas["UsageOut"];
