@@ -5,9 +5,10 @@
 Compresso shows how tokenizers split text, finds expressions that cost more tokens than they
 need to, and rewrites them only when the meaning is verified to survive.
 
-> **Status:** Phase 0 (engineering foundation, accounts, design system and workspace shell).
-> Tokenization (Phase 1) and optimization (Phase 2) are **not built yet**, and the UI says so
-> wherever they would appear. See [docs/architecture/overview.md](docs/architecture/overview.md).
+> **Status:** Phase 0 (foundation, accounts, workspace) and Phase 1 (tokenization engine and
+> token microscope) are built. Optimization (Phase 2) is **not built yet**, and the UI says so
+> wherever it would appear. See [docs/architecture/overview.md](docs/architecture/overview.md)
+> and the [tokenizer support matrix](docs/architecture/tokenizer-support.md).
 
 ## Repository
 
@@ -31,6 +32,7 @@ npm install                                  # web + shared packages
 
 docker compose up -d postgres                # or point COMPRESSO_DATABASE_URL at your own
 (cd apps/api && uv run alembic upgrade head)
+(cd apps/api && uv run python -m scripts.fetch_tokenizers)   # tokenizer files (~40 MB)
 
 (cd apps/api && uv run uvicorn app.main:app --reload --port 8000)   # terminal 1
 npm run dev:web                                                    # terminal 2

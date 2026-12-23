@@ -49,6 +49,18 @@ Models use SQLAlchemy's generic `Uuid`, `DateTime(timezone=True)` and named enum
 Alembic history runs on PostgreSQL (production, CI) and SQLite (fast unit tests). CI applies the
 migrations to real PostgreSQL (up, down, up, `alembic check`).
 
+### ADR-007 — Tokenization: official tokenizers only, labelled by provenance
+Each model maps to the tokenizer its provider publishes (see
+[tokenizer-support.md](tokenizer-support.md)). Results carry a `count_kind`
+(`exact_local`, `provider_reported`, `estimated`), and boundaries are only returned when
+the token bytes provably reassemble the input. One model failing never fails a multi-model
+request: each result has its own `status`.
+
+### ADR-008 — Third-party counting needs explicit user action
+Local tokenizers run automatically as the user types. Provider-reported counts (Claude)
+send text to the provider, so they run only after the user asks, and the UI says where the
+text goes.
+
 ## Data model (Phase 0)
 
 | Table | Purpose |
