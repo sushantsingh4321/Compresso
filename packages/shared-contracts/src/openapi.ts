@@ -970,7 +970,7 @@ export interface components {
          * Category
          * @enum {string}
          */
-        Category: "wordy_phrase" | "redundancy" | "nominalization" | "filler" | "intensifier" | "politeness" | "whitespace" | "duplicate_sentence" | "rewrite";
+        Category: "wordy_phrase" | "redundancy" | "nominalization" | "filler" | "intensifier" | "politeness" | "whitespace" | "duplicate_sentence" | "rewrite" | "simpler_word" | "opener" | "request" | "synonym";
         /** CategoryCheckOut */
         CategoryCheckOut: {
             /** Added */
@@ -1124,6 +1124,11 @@ export interface components {
             /** Issues */
             issues: string[];
             level: components["schemas"]["Level"] | null;
+            /**
+             * Needs Review
+             * @default false
+             */
+            needs_review: boolean;
             /** Original */
             original: string;
             /** Reason */

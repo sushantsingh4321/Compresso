@@ -623,7 +623,11 @@
           "politeness",
           "whitespace",
           "duplicate_sentence",
-          "rewrite"
+          "rewrite",
+          "simpler_word",
+          "opener",
+          "request",
+          "synonym"
         ],
         "title": "Category",
         "type": "string"
@@ -1114,6 +1118,11 @@
                 "type": "null"
               }
             ]
+          },
+          "needs_review": {
+            "default": false,
+            "title": "Needs Review",
+            "type": "boolean"
           },
           "original": {
             "title": "Original",
