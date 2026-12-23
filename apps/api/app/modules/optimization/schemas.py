@@ -74,6 +74,9 @@ class EditOut(BaseModel):
     tokens_saved: int | None
     #: Problems found when checking this edit on its own. Unsafe edits start rejected.
     issues: list[str]
+    #: A suggestion whose fit depends on the sentence (a dictionary synonym): it starts
+    #: rejected and is applied only when the user accepts it.
+    needs_review: bool = False
     default_accepted: bool
 
 
