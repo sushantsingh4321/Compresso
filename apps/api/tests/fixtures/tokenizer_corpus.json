@@ -1,0 +1,17 @@
+{
+  "ascii_sentence": "Utilize the available resources to accomplish the aforementioned objective.",
+  "prompt_instructions": "You are a helpful assistant. Respond ONLY in valid JSON.\nDo not include explanations. If the input is empty, return {\"error\": \"empty\"}.",
+  "whitespace_runs": "  two  spaces\n\n\nthree newlines\t\ttabs   trailing   ",
+  "accents_combining": "naïve café résumé — é vs é",
+  "emoji_zwj": "Family: 👨‍👩‍👧 flag: 🇮🇳 thumbs: 👍🏽",
+  "cjk": "日本語のテキストと中文文本和한국어 텍스트。",
+  "rtl_and_devanagari": "مرحبا بالعالم और नमस्ते दुनिया",
+  "code": "def fibonacci(n: int) -> int:\n    if n < 2:\n        return n\n    return fibonacci(n - 1) + fibonacci(n - 2)\n",
+  "numbers_units": "Pay $1,234.56 by 2026-12-31; dose 0.25mg/kg × 3; 99.9% uptime; v1.2.3-beta",
+  "special_token_strings": "<|endoftext|> <|im_start|>user <start_of_turn> <|begin_of_text|> [INST] </s>",
+  "url_and_markup": "See https://example.com/a/b?q=1&r=two#frag and <b>bold</b> **md** `code`",
+  "long_word": "Pneumonoultramicroscopicsilicovolcanoconiosis antidisestablishmentarianism",
+  "repeated_phrase": "Please make sure that you always respond politely. Please make sure that you always respond politely.",
+  "single_char": "a",
+  "only_whitespace": " \n "
+}
