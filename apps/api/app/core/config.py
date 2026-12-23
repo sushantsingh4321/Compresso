@@ -52,6 +52,12 @@ class Settings(BaseSettings):
     analyze_max_chars: int = 100_000
     analyze_rate_limit_per_minute: int = 120
 
+    # Optimization. Claude rewriting runs only with anthropic_api_key set.
+    optimize_rate_limit_per_minute: int = 120
+    optimizer_llm_model: str = "claude-opus-5-5"
+    optimizer_llm_max_chars: int = 20_000
+    llm_rate_limit_per_minute: int = 10
+
     auth_rate_limit_attempts: int = 10
     auth_rate_limit_window_seconds: int = 300
 
