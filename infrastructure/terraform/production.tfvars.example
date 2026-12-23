@@ -1,0 +1,7 @@
+# Copy to production.tfvars (not committed) and fill in.
+environment    = "production"
+region         = "eu-west-1"
+domain_name    = "app.example.com"
+hosted_zone_id = "Z0000000000000000000"
+alarm_email    = ""
+github_repository = "" # owner/name, to create the GitHub Actions deploy role
