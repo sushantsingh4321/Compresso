@@ -1,0 +1,48 @@
+from __future__ import annotations
+
+from fastapi import APIRouter, Request
+
+from app.api.deps import SettingsDep
+from app.core.errors import ErrorResponse, PayloadTooLarge, RateLimited
+from app.core.rate_limit import RateLimiter
+from app.modules.auth.deps import CurrentUser
+from app.modules.pricing import service
+from app.modules.pricing.schemas import CompareOut, CompareRequest, PricingOut
+
+router = APIRouter(tags=["pricing"])
+
+
+@router.get("/pricing", response_model=PricingOut)
+async def list_pricing() -> PricingOut:
+    """Official list prices per model, with source and date. Null where none is published."""
+    return service.pricing()
+
+
+@router.post(
+    "/compare",
+    response_model=CompareOut,
+    responses={
+        401: {"model": ErrorResponse},
+        413: {"model": ErrorResponse},
+        422: {"model": ErrorResponse},
+        429: {"model": ErrorResponse},
+    },
+)
+async def compare(
+    body: CompareRequest, request: Request, user: CurrentUser, settings: SettingsDep
+) -> CompareOut:
+    """Count a text (and optionally its rewrite) with each model's own tokenizer.
+
+    Counts from different tokenizers are different units; each row also carries the
+    input cost at that model's listed price, which is comparable across models.
+    """
+    longest = max(len(body.original), len(body.optimized or ""))
+    if longest > settings.analyze_max_chars:
+        raise PayloadTooLarge(
+            f"Text is longer than {settings.analyze_max_chars:,} characters.",
+            details={"max_chars": settings.analyze_max_chars},
+        )
+    limiter: RateLimiter = request.app.state.analyze_limiter
+    if not limiter.hit(f"compare:{user.id}"):
+        raise RateLimited("Too many comparison requests. Wait a moment and try again.")
+    return await service.compare(request.app.state.tokenizers, body)
