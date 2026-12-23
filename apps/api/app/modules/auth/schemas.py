@@ -51,3 +51,24 @@ class WorkspaceOut(BaseModel):
 class SessionOut(BaseModel):
     user: UserOut
     workspace: WorkspaceOut
+
+
+class OAuthProviderOut(BaseModel):
+    id: str
+    name: str
+    #: False until the server has this provider's client id and secret.
+    configured: bool
+
+
+class OAuthProvidersOut(BaseModel):
+    providers: list[OAuthProviderOut]
+
+
+class LinkedAccountOut(BaseModel):
+    provider: str
+    linked_at: datetime
+
+
+class SignInMethodsOut(BaseModel):
+    has_password: bool
+    linked: list[LinkedAccountOut]

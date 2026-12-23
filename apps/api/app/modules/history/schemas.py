@@ -22,6 +22,12 @@ class SaveRunRequest(BaseModel):
     source: Literal["rules", "llm"]
     edits_total: int = Field(ge=0)
     edits_accepted: int = Field(ge=0)
+    project_id: uuid.UUID | None = None
+
+
+class AssignProjectRequest(BaseModel):
+    #: Null removes the run from its project.
+    project_id: uuid.UUID | None
 
 
 class RunSummaryOut(BaseModel):
@@ -39,6 +45,7 @@ class RunSummaryOut(BaseModel):
     edits_total: int
     edits_accepted: int
     verdict: Status
+    project_id: uuid.UUID | None
     #: Input cost saved by sending the result once instead of the original, at the
     #: model's listed price. Null when the model has no listed price or no counts.
     input_cost_saved: float | None

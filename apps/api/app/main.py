@@ -28,8 +28,10 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     database = Database(settings.database_url, echo=settings.database_echo)
 
     @asynccontextmanager
-    async def lifespan(_: FastAPI) -> AsyncIterator[None]:
+    async def lifespan(app: FastAPI) -> AsyncIterator[None]:
         yield
+        if app.state.oauth_http is not None:
+            await app.state.oauth_http.aclose()
         await database.dispose()
 
     app = FastAPI(
@@ -67,6 +69,8 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.state.rewriter = (
         AnthropicRewriter(anthropic_key, settings.optimizer_llm_model) if anthropic_key else None
     )
+    # Outbound client for OAuth token and profile requests; created on first use.
+    app.state.oauth_http = None
     # tiktoken caches its encoding files here too (read at first use).
     os.environ.setdefault("TIKTOKEN_CACHE_DIR", str(settings.tokenizer_cache_dir / "tiktoken"))
 
