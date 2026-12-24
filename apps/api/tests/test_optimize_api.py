@@ -58,11 +58,13 @@ async def test_requires_sign_in(client: AsyncClient) -> None:
     assert r.status_code == 401
 
 
-async def test_capabilities_without_credentials(client: AsyncClient) -> None:
-    r = await client.get("/api/v1/optimize/capabilities")
+async def test_capabilities_without_credentials(client: AsyncClient, authed: AsyncClient) -> None:
+    assert (await client.get("/api/v1/optimize/capabilities")).json()["llm"]["key"] == "none"
+    r = await authed.get("/api/v1/optimize/capabilities")
     assert r.status_code == 200
     body = r.json()
     assert body["llm"]["available"] is False
+    assert body["llm"]["key"] == "none"
     assert [lv["id"] for lv in body["levels"]] == ["conservative", "balanced", "aggressive"]
     counts = [lv["rules"] for lv in body["levels"]]
     assert counts == sorted(counts) and counts[0] > 0
