@@ -74,8 +74,11 @@ any change it finds.
 ### 5. Verification (`verification/`)
 
 Deterministic extraction of negations, numbers (digits and number words, normalized),
-quantities and units, dates and times, names, conditions, constraints and comparators,
-output formats, links, email addresses, code, placeholders, markup and quotations.
+quantities and units, dates and times, names, conditions (including the order words
+before/after), constraints and comparators, hedges and quantifiers (usually, most, may,
+all…), output formats, links, email addresses, code, placeholders, markup and quotations.
+How often it catches a changed meaning is measured on a labelled set; see
+[private beta → semantic accuracy](private-beta.md#semantic-accuracy).
 Equivalent phrasings normalize to the same value ("don't" = "do not", "in the event
 that" = "if", "five" = "5", "1,000" = "1000").
 

@@ -14,6 +14,9 @@ need to, and rewrites them only when the meaning is verified to survive.
 > no prices or payments, and an administrator assigns plans. Phase 7 adds AWS
 > infrastructure as Terraform, CI/CD and security/load testing; it passes validation but
 > has **not been applied to an AWS account yet** ([deployment](docs/deployment/README.md)).
+> Phase 8 adds the [private beta](docs/architecture/private-beta.md): invite-only signups,
+> feedback and result ratings, savings measured on real requests (counts only), a labelled
+> evaluation of the meaning check, error pages and a getting-started checklist.
 > Provider sign-in needs `COMPRESSO_OAUTH_*` credentials; without them it is shown as not configured.
 > Claude rewrites, meaning review and exact Claude token counts need an Anthropic key: either
 > the user's own, added in Settings ([provider keys](docs/security/provider-keys.md), needs
@@ -23,7 +26,8 @@ need to, and rewrites them only when the meaning is verified to survive.
 > [optimization](docs/architecture/optimization.md),
 > [comparison and history](docs/architecture/comparison-and-history.md),
 > [documents, projects, privacy and sign-in](docs/architecture/workspace-data.md),
-> [plans and administration](docs/architecture/plans-and-admin.md) and the
+> [plans and administration](docs/architecture/plans-and-admin.md),
+> [private beta](docs/architecture/private-beta.md) and the
 > [tokenizer support matrix](docs/architecture/tokenizer-support.md).
 
 ## Repository

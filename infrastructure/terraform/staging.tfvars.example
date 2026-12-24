@@ -13,3 +13,6 @@ deletion_protection = false
 github_repository   = "" # owner/name, to create the GitHub Actions deploy role
 # The GitHub OIDC provider is account-wide: set false if production created it already.
 create_github_oidc_provider = true
+
+# Private beta: invitation-only signups. Set to "open" at public launch.
+signup_mode = "invite"

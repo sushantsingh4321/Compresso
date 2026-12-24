@@ -147,3 +147,14 @@ variable "maintenance_schedule" {
   type        = string
   default     = "cron(30 3 * * ? *)"
 }
+
+variable "signup_mode" {
+  description = "\"invite\": new accounts need an invitation from an administrator (private beta). \"open\": anyone can sign up."
+  type        = string
+  default     = "invite"
+
+  validation {
+    condition     = contains(["invite", "open"], var.signup_mode)
+    error_message = "signup_mode must be \"invite\" or \"open\"."
+  }
+}

@@ -46,7 +46,7 @@ test("compare costs, save a result, see it in history and the overview, delete i
   await expect(detail).toContainText("To finish the report, we are reviewing many files.");
 
   await page.goto("/workspace");
-  await expect(page.getByText("Saved results")).toBeVisible();
+  await expect(page.getByText("Saved results", { exact: true })).toBeVisible();
   await expect(page.getByRole("cell", { name: /gpt-4o/ })).toBeVisible();
 
   await page.goto("/workspace/history");

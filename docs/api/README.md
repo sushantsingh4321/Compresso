@@ -78,6 +78,21 @@ Phase 4 adds documents, projects, privacy controls and provider sign-in:
 | `PUT /api/v1/credentials/{provider}` | signed in (session only) | Body `api_key`. The key is checked once with the provider (`GET /v1/models`), then stored encrypted, replacing any earlier key. 422 `invalid_provider_key` (wrong format or rejected by the provider), 502 `provider_unreachable`, 503 `credentials_not_configured` when the server has no `COMPRESSO_CREDENTIALS_SECRET`. |
 | `DELETE /api/v1/credentials/{provider}` | signed in (session only) | Delete the stored key (204); 404 `credential_not_found`. |
 
+Phase 8 (private beta, [details](../architecture/private-beta.md)):
+
+| Endpoint | Auth | Purpose |
+|---|---|---|
+| `GET /api/v1/auth/signup-mode` | public | `{"mode": "open" \| "invite"}`. With `invite`, `POST /auth/signup` needs `invite_code` (403 `invite_required`, 422 `invite_invalid`), and `GET /auth/oauth/{provider}/start` takes `invite=` for new accounts. |
+| `POST /api/v1/feedback` | signed in | `kind` (`bug`, `idea`, `general`, `result`), `message`, `page`. For `result`: `meaning` (`kept`/`changed`), `rule_ids`, `mode`, `level`, `model_id`, and `original_text` / `optimized_text` only if the user chose to attach them. 50 per user per day (429). |
+| `GET /api/v1/feedback` | signed in | Your feedback, newest first, with its status. |
+| `GET` / `PUT /api/v1/onboarding` | signed in | Getting-started steps (`analyze`, `optimize`, `save`, `compare`, `project`, optional `api_key`, `provider_key`), each `done` from what the account has done; `PUT {"dismissed": bool}` hides or shows the checklist. |
+| `GET` / `POST /api/v1/admin/invites` | administrator | List invitations (status, uses, accounts created), or create one (`email`, `note`, `max_uses` 1–1000, `expires_in_days` 1–365 or null). The code and link are returned once. |
+| `DELETE /api/v1/admin/invites/{id}` | administrator | Withdraw an invitation. Accounts already created are kept. |
+| `GET /api/v1/admin/feedback?status=&kind=&limit=&offset=` | administrator | Feedback with the sender's email and any attached texts. |
+| `PATCH /api/v1/admin/feedback/{id}` | administrator | `status`: `new`, `reviewed` or `closed`. Audited. |
+| `GET /api/v1/admin/metrics/savings?days=` | administrator | Savings measured on optimization requests (counts only) for 1–365 days: exact runs only, per-run median/p25/p75, by level, mode and tokenizer; token totals only within one tokenizer. |
+| `GET /api/v1/admin/metrics/accuracy?days=` | administrator | Users' meaning ratings and flagged rules, and the meaning check's score on the labelled set. |
+
 With a workspace Anthropic key, `/analyze`, `/models`, `/pricing/compare`, `/optimize/*`
 and `/optimize/capabilities` use it for Claude token counts and the Claude rewrite instead of
 the server's key, and `llm.key` in `/optimize/capabilities` says which is in use

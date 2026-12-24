@@ -81,6 +81,7 @@ locals {
     { name = "COMPRESSO_HSTS", value = "true" },
     { name = "COMPRESSO_LOG_JSON", value = "true" },
     { name = "COMPRESSO_TOKENIZER_AUTO_DOWNLOAD", value = "false" },
+    { name = "COMPRESSO_SIGNUP_MODE", value = var.signup_mode },
     # The load balancer's nodes live in the VPC; only their X-Forwarded-For is trusted.
     { name = "FORWARDED_ALLOW_IPS", value = var.vpc_cidr },
   ]
