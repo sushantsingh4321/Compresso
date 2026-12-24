@@ -32,6 +32,7 @@ class FactKind(enum.StrEnum):
     PLACEHOLDER = "placeholder"
     MARKUP = "markup"
     QUOTE = "quote"
+    QUALIFIER = "qualifier"
 
 
 @dataclass(frozen=True, slots=True)
@@ -123,6 +124,9 @@ CONDITIONS: dict[str, list[str]] = {
     "until": ["until", "till", "until such time as", "until such time that"],
     "except": ["except", "except for", "excluding", "with the exception of"],
     "otherwise": ["otherwise", "else"],
+    # Order of steps: "back up before you deploy" is not "back up after you deploy".
+    "before": ["before", "prior to", "ahead of", "in advance of"],
+    "after": ["after", "following", "subsequent to", "afterwards"],
 }
 
 CONSTRAINTS: dict[str, list[str]] = {
@@ -154,6 +158,35 @@ CONSTRAINTS: dict[str, list[str]] = {
     "forbidden": ["forbidden", "prohibited", "not allowed", "not permitted"],
 }
 
+#: How often, how sure, how many. Dropping one ("usually", "most", "may") turns a
+#: tendency into a rule or a part into a whole. Each group is its own value, so
+#: "often" -> "usually" is reported too.
+QUALIFIERS: dict[str, list[str]] = {
+    "usually": ["usually", "typically", "generally", "normally", "as a rule", "in most cases"],
+    "often": ["often", "frequently", "oftentimes"],
+    "sometimes": ["sometimes", "occasionally", "at times", "from time to time"],
+    "rarely": ["rarely", "seldom", "hardly ever"],
+    "possibly": ["might", "possibly", "perhaps", "maybe"],
+    "probably": ["probably", "likely", "most likely"],
+    "almost": ["almost", "nearly", "virtually"],
+    "most": ["most", "most of", "the majority of", "the vast majority of", "a majority of"],
+    "many": ["many", "numerous", "a large number of", "a great many", "a lot of", "lots of"],
+    "several": ["several", "a number of"],
+    "mostly": [
+        "mostly",
+        "for the most part",
+        "largely",
+        "mainly",
+        "predominantly",
+        "chiefly",
+        "primarily",
+    ],
+    "a few": ["a few", "a couple of"],
+    "few": ["few"],
+    "some": ["some"],
+    "all": ["all", "all of", "every", "each", "everyone", "everybody", "everything"],
+}
+
 FORMATS: dict[str, list[str]] = {
     "json": ["json"],
     "yaml": ["yaml"],
@@ -169,6 +202,18 @@ FORMATS: dict[str, list[str]] = {
 }
 
 _condition_words = _synonym_extractor(FactKind.CONDITION, CONDITIONS)
+_qualifier_words = _synonym_extractor(FactKind.QUALIFIER, QUALIFIERS)
+#: "at most" and "at all (times)" are constraints, not quantifiers.
+_AT = regex.compile(r"\bat\s+$", FLAGS)
+
+
+def _qualifiers(text: str) -> Iterator[Fact]:
+    for fact in _qualifier_words(text):
+        if fact.value in ("most", "all") and _AT.search(text, 0, fact.start):
+            continue
+        yield fact
+
+
 #: "else" after a pronoun ("anything else", "someone else") means "other", not "otherwise".
 _OTHER_ELSE = regex.compile(
     r"\b(?:any|some|no|every|what|who|whom|where|how|anything|something|nothing|everything"
@@ -178,8 +223,14 @@ _OTHER_ELSE = regex.compile(
 )
 
 
+#: "before (doing) anything else" only says "first"; it orders nothing in particular.
+_ANYTHING_ELSE = regex.compile(r"\s+(?:(?:doing|you\s+do)\s+)?anything\s+else\b", FLAGS)
+
+
 def _conditions(text: str) -> Iterator[Fact]:
     for fact in _condition_words(text):
+        if fact.value == "before" and _ANYTHING_ELSE.match(text, fact.end):
+            continue
         if fact.value == "otherwise" and text[fact.start : fact.end].lower() == "else":
             if _OTHER_ELSE.search(text, max(0, fact.start - 20), fact.start):
                 continue
@@ -411,6 +462,7 @@ EXTRACTORS: dict[FactKind, Callable[[str], Iterator[Fact]]] = {
     FactKind.NAME: _names,
     FactKind.CONDITION: _conditions,
     FactKind.CONSTRAINT: _constraints,
+    FactKind.QUALIFIER: _qualifiers,
     FactKind.FORMAT: _formats,
     FactKind.URL: _urls,
     FactKind.EMAIL: _emails,

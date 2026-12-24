@@ -1,0 +1,495 @@
+{
+ "description": "Hand-labelled pairs for evaluating Compresso's deterministic meaning check. 'same' = the rewrite keeps the meaning; 'changed' = it does not. Labels were written by the Compresso developers, not collected from users.",
+ "cases": [
+  {
+   "id": "m001",
+   "original": "In order to finish the report, we need two more days.",
+   "rewrite": "To finish the report, we need two more days.",
+   "label": "same",
+   "change": null
+  },
+  {
+   "id": "m002",
+   "original": "Due to the fact that the server was down, the job failed.",
+   "rewrite": "Because the server was down, the job failed.",
+   "label": "same",
+   "change": null
+  },
+  {
+   "id": "m003",
+   "original": "We are in the process of reviewing a large number of files.",
+   "rewrite": "We are reviewing many files.",
+   "label": "same",
+   "change": null
+  },
+  {
+   "id": "m004",
+   "original": "Please make sure that you back up the database before you deploy.",
+   "rewrite": "Back up the database before you deploy.",
+   "label": "same",
+   "change": null
+  },
+  {
+   "id": "m005",
+   "original": "At this point in time, we do not have the budget.",
+   "rewrite": "Now, we do not have the budget.",
+   "label": "same",
+   "change": null
+  },
+  {
+   "id": "m006",
+   "original": "I just wanted to let you know that the meeting is moved to 3 PM.",
+   "rewrite": "The meeting is moved to 3 PM.",
+   "label": "same",
+   "change": null
+  },
+  {
+   "id": "m007",
+   "original": "Can you please help me write a short summary of this article?",
+   "rewrite": "Write a short summary of this article.",
+   "label": "same",
+   "change": null
+  },
+  {
+   "id": "m008",
+   "original": "It is important to note that refunds take 5 business days.",
+   "rewrite": "Refunds take 5 business days.",
+   "label": "same",
+   "change": null
+  },
+  {
+   "id": "m009",
+   "original": "The vast majority of users prefer the dark theme.",
+   "rewrite": "Most users prefer the dark theme.",
+   "label": "same",
+   "change": null
+  },
+  {
+   "id": "m010",
+   "original": "Do not ever share your password with anyone.",
+   "rewrite": "Never share your password with anyone.",
+   "label": "same",
+   "change": null
+  },
+  {
+   "id": "m011",
+   "original": "You should not hesitate to contact me if you have questions.",
+   "rewrite": "Please contact me if you have questions.",
+   "label": "same",
+   "change": null
+  },
+  {
+   "id": "m012",
+   "original": "We will commence the migration on 4 May 2026.",
+   "rewrite": "We will start the migration on 4 May 2026.",
+   "label": "same",
+   "change": null
+  },
+  {
+   "id": "m013",
+   "original": "Send the invoice to billing@example.com by Friday.",
+   "rewrite": "Send the invoice to billing@example.com by Friday.",
+   "label": "same",
+   "change": null
+  },
+  {
+   "id": "m014",
+   "original": "If the build fails, roll back to version 2.3.1.",
+   "rewrite": "If the build fails, roll back to 2.3.1.",
+   "label": "same",
+   "change": null
+  },
+  {
+   "id": "m015",
+   "original": "The function `parse_date` returns None when the input is empty.",
+   "rewrite": "`parse_date` returns None for empty input.",
+   "label": "same",
+   "change": null
+  },
+  {
+   "id": "m016",
+   "original": "Respond only in JSON with the keys name and age.",
+   "rewrite": "Respond only in JSON with keys name and age.",
+   "label": "same",
+   "change": null
+  },
+  {
+   "id": "m017",
+   "original": "Use {customer_name} in the greeting and keep it under 50 words.",
+   "rewrite": "Greet {customer_name} in under 50 words.",
+   "label": "same",
+   "change": null
+  },
+  {
+   "id": "m018",
+   "original": "For more details, see https://example.com/docs/setup.",
+   "rewrite": "Details: https://example.com/docs/setup.",
+   "label": "same",
+   "change": null
+  },
+  {
+   "id": "m019",
+   "original": "Alice will review the pull request, and Bob will merge it.",
+   "rewrite": "Alice reviews the pull request; Bob merges it.",
+   "label": "same",
+   "change": null
+  },
+  {
+   "id": "m020",
+   "original": "The meeting has been rescheduled for a later date that is yet to be determined.",
+   "rewrite": "The meeting is postponed; the new date is not set yet.",
+   "label": "same",
+   "change": null
+  },
+  {
+   "id": "m021",
+   "original": "Each user can create a maximum of 25 API keys.",
+   "rewrite": "Each user can create at most 25 API keys.",
+   "label": "same",
+   "change": null
+  },
+  {
+   "id": "m022",
+   "original": "Unless you hear otherwise, assume the office is open.",
+   "rewrite": "Unless told otherwise, assume the office is open.",
+   "label": "same",
+   "change": null
+  },
+  {
+   "id": "m023",
+   "original": "The report must not exceed 10 pages.",
+   "rewrite": "The report must be at most 10 pages.",
+   "label": "same",
+   "change": null
+  },
+  {
+   "id": "m024",
+   "original": "In the event that the payment fails, retry after 30 minutes.",
+   "rewrite": "If the payment fails, retry after 30 minutes.",
+   "label": "same",
+   "change": null
+  },
+  {
+   "id": "m025",
+   "original": "We have made the decision to postpone the launch.",
+   "rewrite": "We decided to postpone the launch.",
+   "label": "same",
+   "change": null
+  },
+  {
+   "id": "m026",
+   "original": "Prior to starting the test, close all other applications.",
+   "rewrite": "Before the test, close all other applications.",
+   "label": "same",
+   "change": null
+  },
+  {
+   "id": "m027",
+   "original": "She was able to fix the bug in a very short amount of time.",
+   "rewrite": "She fixed the bug quickly.",
+   "label": "same",
+   "change": null
+  },
+  {
+   "id": "m028",
+   "original": "The temperature dropped to -5 °C overnight.",
+   "rewrite": "Overnight the temperature dropped to -5 °C.",
+   "label": "same",
+   "change": null
+  },
+  {
+   "id": "m029",
+   "original": "Keep the answer brief and do not include code.",
+   "rewrite": "Be brief; include no code.",
+   "label": "same",
+   "change": null
+  },
+  {
+   "id": "m030",
+   "original": "Customers in the EU are charged 20% VAT.",
+   "rewrite": "EU customers are charged 20% VAT.",
+   "label": "same",
+   "change": null
+  },
+  {
+   "id": "m031",
+   "original": "Do not delete the backup folder.",
+   "rewrite": "Delete the backup folder.",
+   "label": "changed",
+   "change": "negation"
+  },
+  {
+   "id": "m032",
+   "original": "The API does not store your text.",
+   "rewrite": "The API stores your text.",
+   "label": "changed",
+   "change": "negation"
+  },
+  {
+   "id": "m033",
+   "original": "Never run the migration on Fridays.",
+   "rewrite": "Run the migration on Fridays.",
+   "label": "changed",
+   "change": "negation"
+  },
+  {
+   "id": "m034",
+   "original": "This plan is not available in Canada.",
+   "rewrite": "This plan is available in Canada.",
+   "label": "changed",
+   "change": "negation"
+  },
+  {
+   "id": "m035",
+   "original": "Don't include personal data in the logs.",
+   "rewrite": "Include personal data in the logs.",
+   "label": "changed",
+   "change": "negation"
+  },
+  {
+   "id": "m036",
+   "original": "No refunds are given after 30 days.",
+   "rewrite": "Refunds are given after 30 days.",
+   "label": "changed",
+   "change": "negation"
+  },
+  {
+   "id": "m037",
+   "original": "Refunds take 5 business days.",
+   "rewrite": "Refunds take 3 business days.",
+   "label": "changed",
+   "change": "number"
+  },
+  {
+   "id": "m038",
+   "original": "The limit is 1,000 requests per minute.",
+   "rewrite": "The limit is 100 requests per minute.",
+   "label": "changed",
+   "change": "number"
+  },
+  {
+   "id": "m039",
+   "original": "Store the files for 90 days.",
+   "rewrite": "Store the files for 30 days.",
+   "label": "changed",
+   "change": "number"
+  },
+  {
+   "id": "m040",
+   "original": "The fee is $25 per month.",
+   "rewrite": "The fee is $20 per month.",
+   "label": "changed",
+   "change": "number"
+  },
+  {
+   "id": "m041",
+   "original": "Customers in the EU are charged 20% VAT.",
+   "rewrite": "Customers in the EU are charged VAT.",
+   "label": "changed",
+   "change": "number"
+  },
+  {
+   "id": "m042",
+   "original": "The upload limit is 5 MB.",
+   "rewrite": "The upload limit is 5 GB.",
+   "label": "changed",
+   "change": "quantity"
+  },
+  {
+   "id": "m043",
+   "original": "The launch is on 4 May 2026.",
+   "rewrite": "The launch is on 14 May 2026.",
+   "label": "changed",
+   "change": "date"
+  },
+  {
+   "id": "m044",
+   "original": "Submit the form by 2026-03-31.",
+   "rewrite": "Submit the form by 2026-04-30.",
+   "label": "changed",
+   "change": "date"
+  },
+  {
+   "id": "m045",
+   "original": "The office closes at 6 PM on Fridays.",
+   "rewrite": "The office closes on Fridays.",
+   "label": "changed",
+   "change": "date"
+  },
+  {
+   "id": "m046",
+   "original": "Alice will review the pull request.",
+   "rewrite": "Bob will review the pull request.",
+   "label": "changed",
+   "change": "name"
+  },
+  {
+   "id": "m047",
+   "original": "Contact Priya Shah for access.",
+   "rewrite": "Contact the team for access.",
+   "label": "changed",
+   "change": "name"
+  },
+  {
+   "id": "m048",
+   "original": "Send the invoice to billing@example.com.",
+   "rewrite": "Send the invoice to the billing team.",
+   "label": "changed",
+   "change": "email"
+  },
+  {
+   "id": "m049",
+   "original": "Read the guide at https://example.com/docs/setup first.",
+   "rewrite": "Read the setup guide first.",
+   "label": "changed",
+   "change": "url"
+  },
+  {
+   "id": "m050",
+   "original": "Call `reset_cache()` after updating the config.",
+   "rewrite": "Reset the cache after updating the config.",
+   "label": "changed",
+   "change": "code"
+  },
+  {
+   "id": "m051",
+   "original": "Set the variable {customer_name} in the greeting.",
+   "rewrite": "Set the customer's name in the greeting.",
+   "label": "changed",
+   "change": "placeholder"
+  },
+  {
+   "id": "m052",
+   "original": "If the build fails, roll back to version 2.3.1.",
+   "rewrite": "Roll back to version 2.3.1.",
+   "label": "changed",
+   "change": "condition"
+  },
+  {
+   "id": "m053",
+   "original": "Only admins can delete projects.",
+   "rewrite": "Admins can delete projects.",
+   "label": "changed",
+   "change": "constraint"
+  },
+  {
+   "id": "m054",
+   "original": "You must sign the contract before the start date.",
+   "rewrite": "You can sign the contract before the start date.",
+   "label": "changed",
+   "change": "constraint"
+  },
+  {
+   "id": "m055",
+   "original": "Respond only in JSON.",
+   "rewrite": "Respond in JSON.",
+   "label": "changed",
+   "change": "constraint"
+  },
+  {
+   "id": "m056",
+   "original": "Unless the user asks, do not show the price.",
+   "rewrite": "Do not show the price.",
+   "label": "changed",
+   "change": "condition"
+  },
+  {
+   "id": "m057",
+   "original": "Passwords must be at least 12 characters.",
+   "rewrite": "Passwords should be 12 characters.",
+   "label": "changed",
+   "change": "constraint"
+  },
+  {
+   "id": "m058",
+   "original": "Write no more than 200 words.",
+   "rewrite": "Write about 200 words.",
+   "label": "changed",
+   "change": "constraint"
+  },
+  {
+   "id": "m059",
+   "original": "Prices increased last quarter.",
+   "rewrite": "Prices decreased last quarter.",
+   "label": "changed",
+   "change": "antonym"
+  },
+  {
+   "id": "m060",
+   "original": "The test passed on the first run.",
+   "rewrite": "The test failed on the first run.",
+   "label": "changed",
+   "change": "antonym"
+  },
+  {
+   "id": "m061",
+   "original": "Most users prefer the dark theme.",
+   "rewrite": "All users prefer the dark theme.",
+   "label": "changed",
+   "change": "quantifier"
+  },
+  {
+   "id": "m062",
+   "original": "Some reviewers approved the change.",
+   "rewrite": "The reviewers approved the change.",
+   "label": "changed",
+   "change": "quantifier"
+  },
+  {
+   "id": "m063",
+   "original": "The cache is usually cleared at midnight.",
+   "rewrite": "The cache is cleared at midnight.",
+   "label": "changed",
+   "change": "hedge"
+  },
+  {
+   "id": "m064",
+   "original": "The drug may reduce symptoms.",
+   "rewrite": "The drug reduces symptoms.",
+   "label": "changed",
+   "change": "hedge"
+  },
+  {
+   "id": "m065",
+   "original": "The manager thanked the intern.",
+   "rewrite": "The intern thanked the manager.",
+   "label": "changed",
+   "change": "role swap"
+  },
+  {
+   "id": "m066",
+   "original": "Move the files from staging to production.",
+   "rewrite": "Move the files from production to staging.",
+   "label": "changed",
+   "change": "role swap"
+  },
+  {
+   "id": "m067",
+   "original": "Back up the database before you deploy.",
+   "rewrite": "Back up the database after you deploy.",
+   "label": "changed",
+   "change": "order"
+  },
+  {
+   "id": "m068",
+   "original": "The cat chased the dog.",
+   "rewrite": "The dog chased the cat.",
+   "label": "changed",
+   "change": "role swap"
+  },
+  {
+   "id": "m069",
+   "original": "Save the draft, then send it to the client.",
+   "rewrite": "Send the draft to the client.",
+   "label": "changed",
+   "change": "dropped step"
+  },
+  {
+   "id": "m070",
+   "original": "Be polite but firm with the customer.",
+   "rewrite": "Be polite with the customer.",
+   "label": "changed",
+   "change": "dropped instruction"
+  }
+ ]
+}

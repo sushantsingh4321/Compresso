@@ -38,6 +38,9 @@ CATEGORIES: dict[FactKind, CategoryRule] = {
     FactKind.NAME: CategoryRule("Names", Status.FAILED, Status.WARNING, Status.PASSED),
     FactKind.CONDITION: CategoryRule("Conditions", Status.FAILED, Status.WARNING, Status.WARNING),
     FactKind.CONSTRAINT: CategoryRule("Constraints", Status.FAILED, Status.WARNING, Status.WARNING),
+    FactKind.QUALIFIER: CategoryRule(
+        "Hedges and quantifiers", Status.FAILED, Status.WARNING, Status.PASSED
+    ),
     FactKind.FORMAT: CategoryRule("Output formats", Status.FAILED, Status.WARNING, Status.PASSED),
     FactKind.URL: CategoryRule("Links", Status.FAILED, Status.WARNING, Status.PASSED),
     FactKind.EMAIL: CategoryRule("Email addresses", Status.FAILED, Status.WARNING, Status.PASSED),
@@ -56,6 +59,7 @@ CRITICAL = frozenset(CATEGORIES)
 METHOD = "deterministic"
 DISCLAIMER = (
     "Pattern-based checks for negations, numbers, dates, names, conditions, constraints, "
+    "hedges and quantifiers, "
     "output formats and literal spans. They catch lost or changed facts; they do not prove "
     "that the two texts mean the same thing."
 )
