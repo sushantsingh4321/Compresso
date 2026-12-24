@@ -7,9 +7,9 @@ from app.api.deps import DbSession, SettingsDep
 from app.core.config import Settings
 from app.core.errors import ErrorResponse, PayloadTooLarge, RateLimited
 from app.core.rate_limit import RateLimiter
+from app.modules.credentials.resolve import Providers, optional_workspace, providers_for
 from app.modules.developer.keys import CurrentPrincipal, Principal, workspace_of
 from app.modules.optimization import service
-from app.modules.optimization.llm import Rewriter
 from app.modules.optimization.protect import Mode
 from app.modules.optimization.schemas import (
     CapabilitiesOut,
@@ -20,7 +20,6 @@ from app.modules.optimization.schemas import (
 )
 from app.modules.plans.metering import consume
 from app.modules.plans.plans import Metric
-from app.modules.tokenization.registry import TokenizerRegistry
 
 router = APIRouter(tags=["optimization"])
 
@@ -30,11 +29,6 @@ ERRORS: dict[int | str, dict[str, object]] = {
     422: {"model": ErrorResponse},
     429: {"model": ErrorResponse},
 }
-
-
-def _state(request: Request) -> tuple[TokenizerRegistry, Rewriter | None, RateLimiter]:
-    s = request.app.state
-    return s.tokenizers, s.rewriter, s.llm_limiter
 
 
 def _check_size(settings: Settings, *texts: str) -> None:
@@ -53,18 +47,32 @@ async def _rate_limit(request: Request, key: str) -> None:
 
 
 @router.get("/optimize/capabilities", response_model=CapabilitiesOut)
-async def optimize_capabilities(request: Request, settings: SettingsDep) -> CapabilitiesOut:
-    """Modes, levels and whether Claude rewriting is configured on this server."""
-    return service.capabilities(request.app.state.rewriter, settings)
+async def optimize_capabilities(
+    request: Request, settings: SettingsDep, db: DbSession
+) -> CapabilitiesOut:
+    """Modes, levels and whether Claude rewriting is available.
+
+    Signed in, this reflects your own Anthropic key (Settings) as well as the server's.
+    """
+    workspace = await optional_workspace(request, db, settings)
+    if workspace is None:
+        rewriter = request.app.state.rewriter
+        return service.capabilities(rewriter, settings, "server" if rewriter else "none")
+    providers = await providers_for(request, db, workspace)
+    return service.capabilities(providers.rewriter, settings, providers.anthropic_key)
 
 
 async def _meter(
     db: AsyncSession, principal: Principal, request: Request, metric: Metric, use_llm: bool
-) -> None:
+) -> Providers:
     workspace = await workspace_of(db, principal)
     await consume(db, workspace, metric)
-    if use_llm and request.app.state.rewriter is not None:
+    providers = await providers_for(request, db, workspace)
+    # Claude calls on the server's key count against the plan; on your own key your
+    # provider bills you, so they do not.
+    if use_llm and providers.anthropic_key == "server":
         await consume(db, workspace, Metric.CLAUDE)
+    return providers
 
 
 async def _optimize(
@@ -78,10 +86,15 @@ async def _optimize(
     user_id = str(principal.user.id)
     _check_size(settings, body.text)
     await _rate_limit(request, f"optimize:{user_id}")
-    await _meter(db, principal, request, Metric.OPTIMIZE, body.use_llm)
-    registry, rewriter, llm_limiter = _state(request)
+    providers = await _meter(db, principal, request, Metric.OPTIMIZE, body.use_llm)
     return await service.optimize(
-        registry, rewriter, settings, llm_limiter, f"llm:{user_id}", mode, body
+        providers.registry,
+        providers.rewriter,
+        settings,
+        request.app.state.llm_limiter,
+        f"llm:{user_id}",
+        mode,
+        body,
     )
 
 
@@ -124,8 +137,12 @@ async def verify(
     """Check that a rewrite keeps the original's critical information, and count both."""
     _check_size(settings, body.original, body.optimized)
     await _rate_limit(request, f"verify:{principal.user.id}")
-    await _meter(db, principal, request, Metric.VERIFY, body.use_llm)
-    registry, rewriter, llm_limiter = _state(request)
+    providers = await _meter(db, principal, request, Metric.VERIFY, body.use_llm)
     return await service.verify(
-        registry, rewriter, settings, llm_limiter, f"llm:{principal.user.id}", body
+        providers.registry,
+        providers.rewriter,
+        settings,
+        request.app.state.llm_limiter,
+        f"llm:{principal.user.id}",
+        body,
     )

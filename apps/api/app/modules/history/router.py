@@ -11,6 +11,7 @@ from app.core.rate_limit import RateLimiter
 from app.modules.account.service import purge_expired
 from app.modules.auth.deps import CurrentUser
 from app.modules.auth.service import personal_workspace
+from app.modules.credentials.resolve import providers_for
 from app.modules.history import service
 from app.modules.history.schemas import (
     AssignProjectRequest,
@@ -52,7 +53,8 @@ async def save_run(
     if not await limiter.hit(f"history:{user.id}"):
         raise RateLimited("Too many requests. Wait a moment and try again.")
     workspace = await personal_workspace(db, user)
-    return await service.save(db, request.app.state.tokenizers, user, workspace, body)
+    providers = await providers_for(request, db, workspace)
+    return await service.save(db, providers.registry, user, workspace, body)
 
 
 @router.get("", response_model=RunListOut, responses=ERRORS)

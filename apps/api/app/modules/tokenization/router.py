@@ -5,6 +5,7 @@ from fastapi import APIRouter, Request
 from app.api.deps import DbSession, SettingsDep
 from app.core.errors import ErrorResponse, PayloadTooLarge, RateLimited
 from app.core.rate_limit import RateLimiter
+from app.modules.credentials.resolve import optional_workspace, providers_for
 from app.modules.developer.keys import CurrentPrincipal, workspace_of
 from app.modules.plans.metering import consume
 from app.modules.plans.plans import Metric
@@ -27,9 +28,15 @@ def _registry(request: Request) -> TokenizerRegistry:
 
 
 @router.get("/models", response_model=ModelsOut)
-async def list_models(request: Request) -> ModelsOut:
-    """Supported models, their tokenizers and whether each can run on this server."""
+async def list_models(request: Request, db: DbSession, settings: SettingsDep) -> ModelsOut:
+    """Supported models, their tokenizers and whether each can run on this server.
+
+    Signed in, availability also reflects your own provider keys (Settings).
+    """
     registry = _registry(request)
+    workspace = await optional_workspace(request, db, settings)
+    if workspace is not None:
+        registry = (await providers_for(request, db, workspace)).registry
     models: list[ModelOut] = []
     for m in MODELS.values():
         availability, detail = registry.availability(m)
@@ -88,5 +95,7 @@ async def analyze(
     limiter: RateLimiter = request.app.state.analyze_limiter
     if not await limiter.hit(f"analyze:{principal.user.id}"):
         raise RateLimited("Too many analysis requests. Wait a moment and try again.")
-    await consume(db, await workspace_of(db, principal), Metric.ANALYZE)
-    return await service.analyze(_registry(request), body)
+    workspace = await workspace_of(db, principal)
+    await consume(db, workspace, Metric.ANALYZE)
+    providers = await providers_for(request, db, workspace)
+    return await service.analyze(providers.registry, body)

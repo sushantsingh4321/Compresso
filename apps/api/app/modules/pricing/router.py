@@ -5,6 +5,7 @@ from fastapi import APIRouter, Request
 from app.api.deps import DbSession, SettingsDep
 from app.core.errors import ErrorResponse, PayloadTooLarge, RateLimited
 from app.core.rate_limit import RateLimiter
+from app.modules.credentials.resolve import providers_for
 from app.modules.developer.keys import CurrentPrincipal, workspace_of
 from app.modules.plans.metering import consume
 from app.modules.plans.plans import Metric
@@ -51,5 +52,7 @@ async def compare(
     limiter: RateLimiter = request.app.state.analyze_limiter
     if not await limiter.hit(f"compare:{principal.user.id}"):
         raise RateLimited("Too many comparison requests. Wait a moment and try again.")
-    await consume(db, await workspace_of(db, principal), Metric.COMPARE)
-    return await service.compare(request.app.state.tokenizers, body)
+    workspace = await workspace_of(db, principal)
+    await consume(db, workspace, Metric.COMPARE)
+    providers = await providers_for(request, db, workspace)
+    return await service.compare(providers.registry, body)

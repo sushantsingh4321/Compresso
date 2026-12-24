@@ -149,9 +149,15 @@ class LevelOut(BaseModel):
     rules: int
 
 
+KeySource = Literal["workspace", "server", "none"]
+
+
 class LLMAvailabilityOut(BaseModel):
     available: bool
     model: str | None
+    #: Whose Anthropic key Claude calls use: your workspace's own (Settings), the
+    #: server's, or none (Claude rewriting unavailable).
+    key: KeySource = "none"
     detail: str
 
 

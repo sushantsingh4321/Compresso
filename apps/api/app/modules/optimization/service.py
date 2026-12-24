@@ -19,6 +19,7 @@ from app.modules.optimization.schemas import (
     CapabilitiesOut,
     CategoryCheckOut,
     EditOut,
+    KeySource,
     LevelOut,
     LLMAvailabilityOut,
     LLMStatusOut,
@@ -192,28 +193,31 @@ async def _meter_for(
     return meter, original_tokens, MeasurementOut(status="ok")
 
 
-def llm_availability(rewriter: Rewriter | None) -> LLMAvailabilityOut:
+NO_KEY = "Claude rewriting needs an Anthropic API key: add yours in Settings."
+
+
+def llm_availability(rewriter: Rewriter | None, key: KeySource = "server") -> LLMAvailabilityOut:
     if rewriter is None:
-        return LLMAvailabilityOut(
-            available=False,
-            model=None,
-            detail="Claude rewriting needs Anthropic API credentials on the server.",
-        )
+        return LLMAvailabilityOut(available=False, model=None, key="none", detail=NO_KEY)
+    whose = "your Anthropic key" if key == "workspace" else "the server's Anthropic key"
     return LLMAvailabilityOut(
         available=True,
         model=rewriter.model,
-        detail="Sends the text to Anthropic for a rewrite and a meaning review.",
+        key=key,
+        detail=f"Sends the text to Anthropic for a rewrite and a meaning review, with {whose}.",
     )
 
 
-def capabilities(rewriter: Rewriter | None, settings: Settings) -> CapabilitiesOut:
+def capabilities(
+    rewriter: Rewriter | None, settings: Settings, key: KeySource = "server"
+) -> CapabilitiesOut:
     return CapabilitiesOut(
         modes=list(Mode),
         levels=[
             LevelOut(id=lv, rules=len({r.id for m in Mode for r in rules_for(m, lv)}))
             for lv in Level
         ],
-        llm=llm_availability(rewriter),
+        llm=llm_availability(rewriter, key),
         llm_max_chars=settings.optimizer_llm_max_chars,
         max_chars=settings.analyze_max_chars,
     )
@@ -227,7 +231,7 @@ async def _llm_gate(
         return LLMStatusOut(
             status="not_configured",
             model=None,
-            detail="Claude rewriting needs Anthropic API credentials on the server.",
+            detail=NO_KEY,
         )
     if text_len > settings.optimizer_llm_max_chars:
         return LLMStatusOut(
