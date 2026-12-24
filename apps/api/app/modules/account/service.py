@@ -14,7 +14,10 @@ from app.models import (
     ApiKey,
     ApiUsage,
     AuditEvent,
+    Feedback,
+    Invite,
     OAuthAccount,
+    OptimizationEvent,
     OptimizationRun,
     Project,
     ProviderCredential,
@@ -95,6 +98,18 @@ async def export(db: AsyncSession, user: User) -> dict[str, Any]:
         )
     )
     sessions = list(await db.scalars(select(UserSession).where(UserSession.user_id == user.id)))
+    feedback = list(
+        await db.scalars(
+            select(Feedback).where(Feedback.user_id == user.id).order_by(Feedback.created_at)
+        )
+    )
+    events = list(
+        await db.scalars(
+            select(OptimizationEvent)
+            .where(OptimizationEvent.workspace_id.in_(ids))
+            .order_by(OptimizationEvent.created_at)
+        )
+    )
     oauth = list(await db.scalars(select(OAuthAccount).where(OAuthAccount.user_id == user.id)))
     counters = list(
         await db.scalars(
@@ -181,6 +196,46 @@ async def export(db: AsyncSession, user: User) -> dict[str, Any]:
             }
             for c in credentials
         ],
+        "feedback": [
+            {
+                "id": str(f.id),
+                "kind": f.kind,
+                "message": f.message,
+                "page": f.page,
+                "meaning": f.meaning,
+                "rule_ids": list(f.rule_ids or []),
+                "mode": f.mode,
+                "level": f.level,
+                "model_id": f.model_id,
+                "original_text": f.original_text,
+                "optimized_text": f.optimized_text,
+                "status": f.status,
+                "created_at": _iso(f.created_at),
+            }
+            for f in feedback
+        ],
+        #: Counts recorded for each optimization (no text), used to measure savings.
+        "optimization_measurements": [
+            {
+                "created_at": _iso(e.created_at),
+                "via": e.via,
+                "mode": e.mode,
+                "level": e.level,
+                "model_id": e.model_id,
+                "tokenizer_id": e.tokenizer_id,
+                "count_kind": e.count_kind,
+                "characters": e.characters,
+                "original_tokens": e.original_tokens,
+                "rules_tokens": e.rules_tokens,
+                "selected_tokens": e.selected_tokens,
+                "selected_source": e.selected_source,
+                "edits_total": e.edits_total,
+                "edits_default": e.edits_default,
+                "verdict": e.verdict,
+                "llm_status": e.llm_status,
+            }
+            for e in events
+        ],
         #: Usage rows hold method, route, status, duration and size only; see /developer/usage.
         "api_usage_records": usage_rows,
         "monthly_usage": [
@@ -237,6 +292,9 @@ async def delete_account(db: AsyncSession, user: User, body: DeleteAccountReques
     await db.execute(delete(ProviderCredential).where(ProviderCredential.workspace_id.in_(ids)))
     await db.execute(delete(ApiKey).where(ApiKey.created_by == user.id))
     await db.execute(delete(UsageCounter).where(UsageCounter.workspace_id.in_(ids)))
+    await db.execute(delete(OptimizationEvent).where(OptimizationEvent.workspace_id.in_(ids)))
+    await db.execute(delete(Feedback).where(Feedback.user_id == user.id))
+    await db.execute(update(Invite).where(Invite.created_by == user.id).values(created_by=None))
     await db.execute(
         update(AuditEvent).where(AuditEvent.actor_user_id == user.id).values(actor_user_id=None)
     )
