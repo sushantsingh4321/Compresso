@@ -122,8 +122,10 @@ export function OptimizedPanel({
         {capabilities ? (
           <p className="mt-2 text-[12px] text-fg-subtle">
             {capabilities.llm.available
-              ? `Claude rewriting is available (${capabilities.llm.model}).`
-              : "Rule-based edits only: Claude rewriting is not configured on this server."}
+              ? `Claude rewriting is available (${capabilities.llm.model}${
+                  capabilities.llm.key === "workspace" ? ", with your Anthropic key" : ""
+                }).`
+              : "Rule-based edits only. To turn on Claude rewriting, add your Anthropic key in Settings."}
           </p>
         ) : null}
       </Message>
@@ -961,7 +963,7 @@ function Checks({
       ) : (
         <p className="mt-2 text-[13px] text-fg-muted">
           {data.llm.status === "not_configured"
-            ? "Not available: Anthropic credentials are not configured on this server."
+            ? (data.llm.detail ?? "Not available: add your Anthropic key in Settings.")
             : data.llm.status === "not_requested"
               ? "Not run. Turn on Claude rewrite before optimizing to get a review."
               : candidate.source === "rules" && data.llm.status === "used"

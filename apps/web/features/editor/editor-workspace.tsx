@@ -1,6 +1,7 @@
 "use client";
 
 import { useMutation } from "@tanstack/react-query";
+import Link from "next/link";
 import { useEffect, useId, useMemo, useRef, useState } from "react";
 
 import { Button } from "@/components/ui/button";
@@ -278,8 +279,13 @@ export function EditorWorkspace({ initialMode }: { initialMode?: OptimizationMod
               onChange={(e) => setUseLlm(e.target.checked)}
             />
             Claude rewrite
-            {!llmAvailable && capabilities.data ? <span className="text-[11px]">(not configured)</span> : null}
+            {!llmAvailable && capabilities.data ? <span className="text-[11px]">(needs a key)</span> : null}
           </label>
+          {!llmAvailable && capabilities.data ? (
+            <Link href="/workspace/settings#provider-keys" className="text-[12px] text-accent hover:underline">
+              Add key
+            </Link>
+          ) : null}
           {optimizeBlocked ? (
             <p id={`${inputId}-optimize-note`} className="hidden text-[12px] text-fg-subtle xl:block">
               {optimizeBlocked}

@@ -78,9 +78,18 @@ test("prompt mode leaves code and variables untouched", async ({ page }) => {
   );
 });
 
-test("Claude rewriting is labelled as not configured", async ({ page }) => {
+test("Claude rewriting points to adding a key", async ({ page }) => {
   await page.goto("/workspace/text");
   const toggle = page.getByRole("checkbox", { name: /Claude rewrite/ });
   await expect(toggle).toBeDisabled();
-  await expect(page.getByText("(not configured)")).toBeVisible();
+  await expect(page.getByText("(needs a key)")).toBeVisible();
+  await page.getByRole("link", { name: "Add key" }).click();
+  await expect(page).toHaveURL(/\/workspace\/settings/);
+  await expect(page.getByRole("heading", { name: "Provider keys" })).toBeVisible();
+  // A key that isn't an Anthropic key is refused before anything is sent to Anthropic.
+  await page.getByRole("button", { name: "Add key" }).click();
+  await page.getByLabel("Anthropic API key").fill("sk-proj-not-an-anthropic-key-0000");
+  await page.getByRole("button", { name: "Check and save" }).click();
+  await expect(page.getByText(/does not look like an Anthropic API key/)).toBeVisible();
+  await expect(page.getByText("not connected")).toBeVisible();
 });

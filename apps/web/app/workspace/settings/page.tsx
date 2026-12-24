@@ -7,6 +7,7 @@ import { ThemeToggle } from "@/components/ui/theme-toggle";
 import { PageHeader } from "@/components/workspace/page-header";
 import { PrivacyControls, SignInMethods } from "@/features/account/account-settings";
 import { useSession } from "@/features/auth/session";
+import { ProviderKeys } from "@/features/credentials/provider-keys";
 
 function Row({ label, children }: { label: string; children: React.ReactNode }) {
   return (
@@ -58,6 +59,7 @@ export default function SettingsPage() {
         <Suspense fallback={null}>
           <SignInMethods />
         </Suspense>
+        <ProviderKeys />
         <PrivacyControls email={user.email} />
       </div>
     </>
