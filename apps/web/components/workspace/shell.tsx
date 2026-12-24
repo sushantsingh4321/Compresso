@@ -9,6 +9,7 @@ import { Button } from "@/components/ui/button";
 import { Spinner } from "@/components/ui/spinner";
 import { ThemeIconButton } from "@/components/ui/theme-toggle";
 import { useLogout, useSession } from "@/features/auth/session";
+import { FeedbackButton } from "@/features/beta/feedback-dialog";
 import { cn } from "@/lib/cn";
 
 import { isActive, NAV } from "./nav";
@@ -115,6 +116,9 @@ export function WorkspaceShell({ children }: { children: ReactNode }) {
         <nav className="flex-1 overflow-y-auto px-2 py-2" aria-label="Workspace">
           <NavList pathname={pathname} />
         </nav>
+        <div className="px-2 pb-2">
+          <FeedbackButton />
+        </div>
         <Account />
       </aside>
 
@@ -140,6 +144,7 @@ export function WorkspaceShell({ children }: { children: ReactNode }) {
           <div id="mobile-nav" className="border-b border-border bg-surface lg:hidden">
             <nav className="p-2" aria-label="Workspace">
               <NavList pathname={pathname} onNavigate={() => setMobileOpen(false)} />
+              <FeedbackButton />
             </nav>
             <Account />
           </div>

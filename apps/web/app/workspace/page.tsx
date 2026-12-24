@@ -5,6 +5,7 @@ import Link from "next/link";
 import { buttonClasses } from "@/components/ui/button";
 import { PageHeader } from "@/components/workspace/page-header";
 import { useSession } from "@/features/auth/session";
+import { GettingStarted } from "@/features/beta/getting-started";
 import { OverviewMetrics } from "@/features/history/overview-metrics";
 
 export default function OverviewPage() {
@@ -21,6 +22,7 @@ export default function OverviewPage() {
           </Link>
         }
       />
+      <GettingStarted />
       <OverviewMetrics />
     </>
   );

@@ -5,8 +5,10 @@ import { useState } from "react";
 
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { Segmented } from "@/components/ui/segmented";
 import { Spinner } from "@/components/ui/spinner";
 import { useSession } from "@/features/auth/session";
+import { BetaAdmin } from "@/features/beta/admin-beta";
 import { formatWhen } from "@/features/history/verdict";
 import { usePlan } from "@/features/plans/api";
 import { ApiError } from "@/lib/api";
@@ -197,6 +199,12 @@ function describe(action: string, details: Record<string, unknown>): string {
   if (action === "workspace.plan") return `Plan ${from}${String(details.to)}`;
   if (action === "user.status") return `Status ${from}${String(details.to)}`;
   if (action === "user.admin") return details.to ? "Made administrator" : "Administrator rights removed";
+  if (action === "invite.create") return "Invitation created";
+  if (action === "invite.revoke") return "Invitation withdrawn";
+  if (action === "feedback.status") return `Feedback ${from}${String(details.to)}`;
+  if (action === "credential.add") return "Provider key added";
+  if (action === "credential.replace") return "Provider key replaced";
+  if (action === "credential.delete") return "Provider key removed";
   return action;
 }
 
@@ -225,8 +233,14 @@ function Audit() {
   );
 }
 
+const SECTIONS = [
+  { value: "accounts", label: "Accounts" },
+  { value: "beta", label: "Private beta" },
+] as const;
+
 export function AdminView() {
   const session = useSession();
+  const [section, setSection] = useState<"accounts" | "beta">("accounts");
   if (!session.data) return null;
   if (!session.data.user.is_admin) {
     return (
@@ -238,9 +252,16 @@ export function AdminView() {
   }
   return (
     <div className="max-w-5xl px-6 py-6">
-      <Overview />
-      <Users />
-      <Audit />
+      <Segmented label="Section" options={SECTIONS} value={section} onChange={setSection} className="mb-6" />
+      {section === "accounts" ? (
+        <>
+          <Overview />
+          <Users />
+          <Audit />
+        </>
+      ) : (
+        <BetaAdmin />
+      )}
     </div>
   );
 }

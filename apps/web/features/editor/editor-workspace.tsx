@@ -27,6 +27,7 @@ import {
   type OptimizationMode,
   useEditor,
 } from "./store";
+import { SAMPLES } from "./samples";
 import { formatCount, textStats } from "./text-stats";
 
 type LeftView = "edit" | "tokens";
@@ -251,6 +252,19 @@ export function EditorWorkspace({ initialMode }: { initialMode?: OptimizationMod
         ) : (
           <Spinner className="mb-2 size-4 text-fg-subtle" />
         )}
+        {!original ? (
+          <Button
+            size="sm"
+            variant="ghost"
+            onClick={() => {
+              setOriginal(SAMPLES[mode]);
+              setLeft("edit");
+              setMobile("edit");
+            }}
+          >
+            Try a sample {mode === "prompt" ? "prompt" : "text"}
+          </Button>
+        ) : null}
         <UploadButton
           onLoaded={(doc) => {
             setOriginal(doc.text);

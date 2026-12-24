@@ -117,7 +117,9 @@ export function PrivacyControls({ email }: { email: string }) {
         Text you type in the editor is sent to Compresso&apos;s server to be tokenized and optimized, and is not stored.
         Uploaded documents are read for their text and discarded. Compresso stores an original and its result only when
         you press Save. Choosing a Claude model, comparing with Claude models or turning on Claude rewrite sends the
-        text to Anthropic, only after you ask.
+        text to Anthropic, only after you ask. For each optimization Compresso keeps counts, never the text (model,
+        level, token counts before and after, number of edits), to measure real savings; by default they are deleted after a year.
+        Feedback you send is stored with your account, including texts only if you tick the box to attach them.
       </p>
       <p className="mt-2 text-[13px] text-fg-muted">
         Stored now: {p.saved_runs.toLocaleString()} saved {p.saved_runs === 1 ? "result" : "results"}, {p.projects}{" "}
@@ -163,7 +165,7 @@ export function PrivacyControls({ email }: { email: string }) {
         >
           Export my data (JSON)
         </a>
-        <p className="mt-1.5 text-[12px] text-fg-subtle">Your account, sign-in history, projects and every saved result with both texts.</p>
+        <p className="mt-1.5 text-[12px] text-fg-subtle">Your account, sign-in history, projects, every saved result with both texts, feedback and optimization counts.</p>
       </div>
 
       <div className="mt-8 rounded-md border border-danger/30 p-4">

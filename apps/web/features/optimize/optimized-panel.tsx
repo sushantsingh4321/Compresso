@@ -25,6 +25,7 @@ import { useSaveRun } from "@/features/history/api";
 import { CostComparison } from "@/features/pricing/cost-comparison";
 import { CountKindBadge } from "@/features/tokens/count-kind";
 import { ApiError } from "@/lib/api";
+import { RateResult } from "@/features/beta/rate-result";
 import { cn } from "@/lib/cn";
 
 import { useRecalculation } from "./api";
@@ -546,17 +547,32 @@ function CandidateReview({
         ) : view === "models" ? (
           <CostComparison original={original} optimized={composed} />
         ) : view === "result" ? (
-          <pre
-            className={cn(
-              "px-4 py-4 text-[15px] leading-7 break-words whitespace-pre-wrap sm:px-6",
-              mode === "prompt"
-                ? "font-mono text-[13px] leading-6"
-                : "font-sans",
-            )}
-            aria-label="Optimized text"
-          >
-            {composed}
-          </pre>
+          <>
+            <pre
+              className={cn(
+                "px-4 py-4 text-[15px] leading-7 break-words whitespace-pre-wrap sm:px-6",
+                mode === "prompt"
+                  ? "font-mono text-[13px] leading-6"
+                  : "font-sans",
+              )}
+              aria-label="Optimized text"
+            >
+              {composed}
+            </pre>
+            {composed !== original ? (
+              <div className="px-4 pb-6 sm:px-6">
+                <RateResult
+                  key={composed}
+                  original={original}
+                  optimized={composed}
+                  edits={edits.filter((e) => state.decisions[e.id] === "accepted")}
+                  mode={mode}
+                  level={data.level}
+                  modelId={data.model_id}
+                />
+              </div>
+            ) : null}
+          </>
         ) : (
           <Checks
             verification={verification}
