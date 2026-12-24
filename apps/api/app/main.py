@@ -17,6 +17,7 @@ from app.core.db import Database
 from app.core.errors import install_error_handlers
 from app.core.headers import SecurityHeadersMiddleware
 from app.core.logging import RequestContextMiddleware, configure_logging
+from app.core.monitoring import RequestStats
 from app.core.rate_limit import InMemoryRateLimiter, RateLimiter, RedisRateLimiter
 from app.modules.developer.usage import UsageMiddleware
 from app.modules.optimization.llm import AnthropicRewriter
@@ -66,6 +67,10 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.state.optimize_limiter = limiter("optimize", settings.optimize_rate_limit_per_minute)
     app.state.llm_limiter = limiter("llm", settings.llm_rate_limit_per_minute)
     app.state.api_key_limiter = limiter("api_key", settings.api_key_rate_limit_per_minute)
+    app.state.client_error_limiter = limiter(
+        "client_error", settings.client_error_rate_limit_per_minute
+    )
+    app.state.request_stats = RequestStats()
 
     anthropic_key = (
         settings.anthropic_api_key.get_secret_value() if settings.anthropic_api_key else None

@@ -120,6 +120,9 @@ def install_error_handlers(app: FastAPI) -> None:
     @app.exception_handler(Exception)
     async def _unhandled(request: Request, exc: Exception) -> JSONResponse:
         log.exception("unhandled_error", path=request.url.path)
+        from app.modules.ops.service import record_api_error  # avoid an import cycle
+
+        await record_api_error(request, exc)
         return _response(request, 500, "internal_error", "An unexpected error occurred.")
 
 

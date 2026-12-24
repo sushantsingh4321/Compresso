@@ -11,6 +11,7 @@ from app.modules.credentials.router import router as credentials_router
 from app.modules.developer.router import router as developer_router
 from app.modules.documents.router import router as documents_router
 from app.modules.history.router import router as history_router
+from app.modules.ops.router import router as ops_router
 from app.modules.optimization.router import router as optimization_router
 from app.modules.plans.router import router as plans_router
 from app.modules.pricing.router import router as pricing_router
@@ -33,3 +34,4 @@ api_router.include_router(plans_router)
 api_router.include_router(admin_router)
 api_router.include_router(credentials_router)
 api_router.include_router(beta_router)
+api_router.include_router(ops_router)
