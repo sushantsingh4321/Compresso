@@ -74,6 +74,16 @@ Phase 4 adds documents, projects, privacy controls and provider sign-in:
 | `GET /api/v1/auth/oauth/{provider}/callback` | public | Provider redirect target. Signs in, creates an account, or (when signed in) links the identity, then redirects to `next`; on failure redirects to `/login` or `/workspace/settings` with `oauth_error=<code>`. |
 | `GET /api/v1/auth/oauth/linked` | signed in | Linked providers and whether a password is set. |
 | `DELETE /api/v1/auth/oauth/{provider}` | signed in | Unlink a provider; 409 `last_sign_in_method` if it is the only way to sign in. |
+| `GET /api/v1/credentials` | signed in (session only) | Whether this server can store provider keys (`enabled`) and, per provider (`anthropic`), `status` (`active`, `unreadable`, `none`), the last four characters (`hint`), dates and what the key is used for. The key itself is never returned. |
+| `PUT /api/v1/credentials/{provider}` | signed in (session only) | Body `api_key`. The key is checked once with the provider (`GET /v1/models`), then stored encrypted, replacing any earlier key. 422 `invalid_provider_key` (wrong format or rejected by the provider), 502 `provider_unreachable`, 503 `credentials_not_configured` when the server has no `COMPRESSO_CREDENTIALS_SECRET`. |
+| `DELETE /api/v1/credentials/{provider}` | signed in (session only) | Delete the stored key (204); 404 `credential_not_found`. |
+
+With a workspace Anthropic key, `/analyze`, `/models`, `/pricing/compare`, `/optimize/*`
+and `/optimize/capabilities` use it for Claude token counts and the Claude rewrite instead of
+the server's key, and `llm.key` in `/optimize/capabilities` says which is in use
+(`workspace`, `server` or `none`). Claude calls made with the workspace's own key don't
+count against the plan's `claude` meter. Developer API keys can't read or change provider
+keys, but requests made with them use the workspace's key the same way.
 
 Phase 5 adds API keys and usage. Calling with a key is described in
 [public-api.md](public-api.md).

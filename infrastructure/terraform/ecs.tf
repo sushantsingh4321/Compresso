@@ -46,6 +46,7 @@ resource "aws_iam_role_policy" "execution_secrets" {
         Resource = [
           aws_secretsmanager_secret.db_password.arn,
           aws_secretsmanager_secret.session.arn,
+          aws_secretsmanager_secret.credentials.arn,
           aws_secretsmanager_secret.integrations.arn,
         ]
       },
@@ -88,6 +89,7 @@ locals {
   api_secrets = [
     { name = "COMPRESSO_DATABASE_PASSWORD", valueFrom = aws_secretsmanager_secret.db_password.arn },
     { name = "COMPRESSO_SESSION_SECRET", valueFrom = aws_secretsmanager_secret.session.arn },
+    { name = "COMPRESSO_CREDENTIALS_SECRET", valueFrom = aws_secretsmanager_secret.credentials.arn },
     { name = "COMPRESSO_ANTHROPIC_API_KEY", valueFrom = "${local.integrations}:ANTHROPIC_API_KEY::" },
     { name = "COMPRESSO_OAUTH_GOOGLE_CLIENT_ID", valueFrom = "${local.integrations}:OAUTH_GOOGLE_CLIENT_ID::" },
     { name = "COMPRESSO_OAUTH_GOOGLE_CLIENT_SECRET", valueFrom = "${local.integrations}:OAUTH_GOOGLE_CLIENT_SECRET::" },

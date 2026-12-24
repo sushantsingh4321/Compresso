@@ -15,8 +15,10 @@ need to, and rewrites them only when the meaning is verified to survive.
 > infrastructure as Terraform, CI/CD and security/load testing; it passes validation but
 > has **not been applied to an AWS account yet** ([deployment](docs/deployment/README.md)).
 > Provider sign-in needs `COMPRESSO_OAUTH_*` credentials; without them it is shown as not configured.
-> Claude rewrites and meaning review need `COMPRESSO_ANTHROPIC_API_KEY`; without it the UI
-> labels them as not configured. Later phases are **not built yet**, and the UI says so wherever they would appear. See
+> Claude rewrites, meaning review and exact Claude token counts need an Anthropic key: either
+> the user's own, added in Settings ([provider keys](docs/security/provider-keys.md), needs
+> `COMPRESSO_CREDENTIALS_SECRET` on the server), or the server's `COMPRESSO_ANTHROPIC_API_KEY`.
+> Without one the UI says a key is needed. Later phases are **not built yet**, and the UI says so wherever they would appear. See
 > [docs/architecture/overview.md](docs/architecture/overview.md),
 > [optimization](docs/architecture/optimization.md),
 > [comparison and history](docs/architecture/comparison-and-history.md),

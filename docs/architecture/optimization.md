@@ -58,7 +58,9 @@ them (`tokens_saved: null`); the full-text counts are, when credentials exist.
 
 ### 4. Claude rewrite (opt-in, `llm.py`)
 
-When `COMPRESSO_ANTHROPIC_API_KEY` is set and the user turns on **Claude rewrite**, the
+When an Anthropic key is available (the workspace's own key from Settings, else the
+server's `COMPRESSO_ANTHROPIC_API_KEY`; see [provider keys](../security/provider-keys.md))
+and the user turns on **Claude rewrite**, the
 text goes to `claude-opus-5-5` (configurable: `COMPRESSO_OPTIMIZER_LLM_MODEL`) through
 the official SDK with structured output, adaptive thinking and server-side refusal
 fallback. The text is wrapped as data, not instructions; protected spans are listed for

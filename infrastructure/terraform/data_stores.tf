@@ -12,6 +12,11 @@ ephemeral "random_password" "session" {
   special = false
 }
 
+ephemeral "random_password" "credentials" {
+  length  = 64
+  special = false
+}
+
 resource "aws_kms_key" "app" {
   description             = "${local.name} secrets, database and logs"
   enable_key_rotation     = true
@@ -43,6 +48,20 @@ resource "aws_secretsmanager_secret_version" "session" {
   secret_id                = aws_secretsmanager_secret.session.id
   secret_string_wo         = ephemeral.random_password.session.result
   secret_string_wo_version = var.session_secret_version
+}
+
+# Master secret that encrypts users' own provider keys (bring your own key). Written once:
+# Terraform never replaces it, because stored keys could no longer be read. Rotation is a
+# manual, two-step operator task (docs/security/provider-keys.md).
+resource "aws_secretsmanager_secret" "credentials" {
+  name       = "${var.project}/${var.environment}/credentials-secret"
+  kms_key_id = aws_kms_key.app.arn
+}
+
+resource "aws_secretsmanager_secret_version" "credentials" {
+  secret_id                = aws_secretsmanager_secret.credentials.id
+  secret_string_wo         = ephemeral.random_password.credentials.result
+  secret_string_wo_version = 1
 }
 
 # Optional integrations. Terraform creates the secret with empty values; operators fill

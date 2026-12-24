@@ -15,7 +15,7 @@ Route 53 (app.example.com) ─► ALB (HTTPS, TLS 1.2+/1.3, HTTP→HTTPS redirec
 api ─► RDS PostgreSQL (private, encrypted, forced TLS, Multi-AZ by default)
 api ─► ElastiCache Valkey (private, TLS, Multi-AZ) — shared rate limits
 EventBridge Scheduler ─► ECS task "maintenance" (daily, scripts.maintenance)
-Secrets Manager (KMS) ─► session secret, database password, optional integrations
+Secrets Manager (KMS) ─► session secret, database password, provider-key secret, optional integrations
 ```
 
 - **Network:** a VPC across two availability zones with public subnets (ALB, NAT) and
@@ -32,6 +32,10 @@ Secrets Manager (KMS) ─► session secret, database password, optional integra
   password rotation needs the tasks to be redeployed; a session secret rotation signs
   everyone out. The `integrations` secret holds the optional Anthropic and OAuth
   credentials, which start empty (features show as "not configured").
+- **Provider-key master secret:** `credentials-secret` is generated once the same way and
+  given to the API as `COMPRESSO_CREDENTIALS_SECRET`. It encrypts the Anthropic keys users
+  add in Settings. Terraform never replaces it; rotating it is a manual task described in
+  [docs/security/provider-keys.md](../security/provider-keys.md).
 - **Deploys:** ECS services ignore task-definition changes made outside Terraform. Each
   deploy registers new revisions (`infrastructure/aws/deploy.sh`), runs migrations as a
   one-off task, and stops if they fail. ECS's circuit breaker rolls back a rollout that
