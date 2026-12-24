@@ -97,6 +97,12 @@ class Settings(BaseSettings):
     api_keys_per_workspace: int = 25
     api_usage_retention_days: int = 90
 
+    # Private beta. "invite": new accounts (password or Google/GitHub) need an invitation
+    # an administrator created. "open": anyone can sign up.
+    signup_mode: Literal["open", "invite"] = "open"
+    # Counts (never text) recorded for each optimization, used to measure real savings.
+    optimization_metrics_retention_days: int = 365
+
     auth_rate_limit_attempts: int = 10
     auth_rate_limit_window_seconds: int = 300
 

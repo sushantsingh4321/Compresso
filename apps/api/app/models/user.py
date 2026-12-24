@@ -38,6 +38,13 @@ class User(UUIDPrimaryKey, Timestamps, Base):
         default=UserStatus.ACTIVE,
     )
 
+    #: The invitation this account signed up with, when signups were invite-only.
+    invite_id: Mapped[uuid.UUID | None] = mapped_column(
+        Uuid, ForeignKey("invites.id", ondelete="SET NULL"), index=True
+    )
+    #: When the user closed the getting-started checklist.
+    onboarding_dismissed_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+
     workspaces: Mapped[list[Workspace]] = relationship(back_populates="owner")
 
 
