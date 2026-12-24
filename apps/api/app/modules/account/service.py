@@ -17,6 +17,7 @@ from app.models import (
     OAuthAccount,
     OptimizationRun,
     Project,
+    ProviderCredential,
     UsageCounter,
     User,
     UserSession,
@@ -103,6 +104,9 @@ async def export(db: AsyncSession, user: User) -> dict[str, Any]:
         )
     )
     api_keys = list(await db.scalars(select(ApiKey).where(ApiKey.workspace_id.in_(ids))))
+    credentials = list(
+        await db.scalars(select(ProviderCredential).where(ProviderCredential.workspace_id.in_(ids)))
+    )
     usage_rows = int(
         await db.scalar(
             select(func.count()).select_from(ApiUsage).where(ApiUsage.workspace_id.in_(ids))
@@ -166,6 +170,17 @@ async def export(db: AsyncSession, user: User) -> dict[str, Any]:
             }
             for k in api_keys
         ],
+        #: Your own provider keys: which provider and the last four characters. The keys
+        #: themselves are never exported.
+        "provider_keys": [
+            {
+                "provider": c.provider,
+                "hint": c.hint,
+                "created_at": _iso(c.created_at),
+                "updated_at": _iso(c.updated_at),
+            }
+            for c in credentials
+        ],
         #: Usage rows hold method, route, status, duration and size only; see /developer/usage.
         "api_usage_records": usage_rows,
         "monthly_usage": [
@@ -219,6 +234,7 @@ async def delete_account(db: AsyncSession, user: User, body: DeleteAccountReques
     await db.execute(delete(OptimizationRun).where(OptimizationRun.user_id == user.id))
     await db.execute(delete(ApiUsage).where(ApiUsage.workspace_id.in_(ids)))
     await db.execute(delete(ApiKey).where(ApiKey.workspace_id.in_(ids)))
+    await db.execute(delete(ProviderCredential).where(ProviderCredential.workspace_id.in_(ids)))
     await db.execute(delete(ApiKey).where(ApiKey.created_by == user.id))
     await db.execute(delete(UsageCounter).where(UsageCounter.workspace_id.in_(ids)))
     await db.execute(
