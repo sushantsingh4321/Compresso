@@ -78,6 +78,14 @@ class Settings(BaseSettings):
     oauth_github_client_id: str | None = None
     oauth_github_client_secret: SecretStr | None = None
 
+    # Users' own provider API keys ("bring your own key") are stored encrypted with a
+    # master key derived from this secret (at least 32 characters). Unset: users cannot
+    # add keys. To rotate: raise the version, set the new secret, and list the old one
+    # as "1:<old secret>" in credentials_previous_secrets (comma-separated).
+    credentials_secret: SecretStr | None = None
+    credentials_key_version: int = 1
+    credentials_previous_secrets: SecretStr | None = None
+
     # Send Strict-Transport-Security. Only when the API is reached over HTTPS only.
     hsts: bool = False
 
@@ -102,6 +110,8 @@ class Settings(BaseSettings):
     @field_validator(
         "database_password",
         "anthropic_api_key",
+        "credentials_secret",
+        "credentials_previous_secrets",
         "redis_url",
         "oauth_google_client_id",
         "oauth_google_client_secret",
@@ -122,6 +132,19 @@ class Settings(BaseSettings):
         url = make_url(self.database_url).set(password=self.database_password.get_secret_value())
         return url.render_as_string(hide_password=False)
 
+    def previous_credentials_secrets(self) -> dict[int, str]:
+        if self.credentials_previous_secrets is None:
+            return {}
+        out: dict[int, str] = {}
+        for item in self.credentials_previous_secrets.get_secret_value().split(","):
+            version, _, secret = item.strip().partition(":")
+            if not version.isdigit() or not secret:
+                raise ValueError(
+                    'COMPRESSO_CREDENTIALS_PREVIOUS_SECRETS must look like "1:<secret>,2:<secret>"'
+                )
+            out[int(version)] = secret
+        return out
+
     @property
     def is_production_like(self) -> bool:
         return self.environment in ("staging", "production")
@@ -141,6 +164,9 @@ class Settings(BaseSettings):
             problems.append("COMPRESSO_PUBLIC_WEB_URL must be an https:// URL")
         if any(not o.startswith("https://") for o in self.allowed_origins):
             problems.append("COMPRESSO_ALLOWED_ORIGINS must all be https:// origins")
+        secret = self.credentials_secret
+        if secret is not None and len(secret.get_secret_value()) < 32:
+            problems.append("COMPRESSO_CREDENTIALS_SECRET must be at least 32 characters")
         if problems:
             raise RuntimeError("Invalid configuration: " + "; ".join(problems))
 
