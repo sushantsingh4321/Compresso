@@ -4,6 +4,7 @@ from app.models.api_key import ApiKey, ApiUsage
 from app.models.beta import Feedback, Invite, OptimizationEvent
 from app.models.credential import ProviderCredential
 from app.models.metering import AuditEvent, UsageCounter
+from app.models.ops import ErrorEvent
 from app.models.optimization_run import OptimizationRun
 from app.models.project import Project
 from app.models.user import OAuthAccount, User, UserSession, UserStatus
@@ -13,6 +14,7 @@ __all__ = [
     "ApiKey",
     "ApiUsage",
     "AuditEvent",
+    "ErrorEvent",
     "Feedback",
     "Invite",
     "OAuthAccount",

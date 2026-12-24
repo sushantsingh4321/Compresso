@@ -25,16 +25,23 @@ class Settings(BaseSettings):
         extra="ignore",
     )
 
+    # Outside development, insecure defaults are refused at startup.
     environment: Environment = "development"
+    # Title of the OpenAPI document.
     app_name: str = "Compresso API"
+    # Reported by /api/v1/health/live and in the OpenAPI document.
     version: str = "0.1.0"
+    # Python logging level: DEBUG, INFO, WARNING or ERROR.
     log_level: str = "INFO"
+    # One JSON object per log line (for CloudWatch and other collectors).
     log_json: bool = False
 
+    # SQLAlchemy async URL: postgresql+asyncpg://... or sqlite+aiosqlite:///path.
     database_url: str = "postgresql+asyncpg://compresso:compresso@localhost:5432/compresso"
     #: Overrides the password in database_url, so the URL can be plain configuration and
     #: the password a secret (as on AWS, where it comes from Secrets Manager).
     database_password: SecretStr | None = None
+    # Log every SQL statement. Development only: it is verbose.
     database_echo: bool = False
 
     # Origins allowed to make state-changing, cookie-authenticated requests.
@@ -44,8 +51,11 @@ class Settings(BaseSettings):
         default_factory=lambda: ["http://localhost:3000"]
     )
 
+    # Name of the sign-in cookie.
     session_cookie_name: str = "compresso_session"
+    # How long a sign-in lasts.
     session_ttl_hours: int = 24 * 14
+    # Send the cookie only over HTTPS. Must be true outside development.
     session_cookie_secure: bool = False
     # Server-side pepper mixed into session-token hashes. Must be set outside development.
     session_secret: SecretStr = SecretStr("dev-only-insecure-session-secret-change-me")
@@ -55,15 +65,21 @@ class Settings(BaseSettings):
     # Download public tokenizer assets on first use. Disable in production images,
     # which pre-fetch them at build time (scripts/fetch_tokenizers.py).
     tokenizer_auto_download: bool = True
-    # Provider credentials used for provider-reported token counts.
+    # The server's Anthropic key: Claude token counts, rewrites and reviews for workspaces
+    # that haven't added their own.
     anthropic_api_key: SecretStr | None = None
+    # Longest text accepted for counting, optimizing and saving.
     analyze_max_chars: int = 100_000
+    # Token-count requests per minute, per user.
     analyze_rate_limit_per_minute: int = 120
 
-    # Optimization. Claude rewriting runs only with anthropic_api_key set.
+    # Optimize and verify requests per minute, per user.
     optimize_rate_limit_per_minute: int = 120
+    # Claude model used for rewrites and meaning reviews.
     optimizer_llm_model: str = "claude-opus-5-5"
+    # Longest text sent for a Claude rewrite.
     optimizer_llm_max_chars: int = 20_000
+    # Claude rewrites and reviews per minute, per user.
     llm_rate_limit_per_minute: int = 10
 
     # Uploaded documents are read in memory for their text and never stored.
@@ -72,10 +88,16 @@ class Settings(BaseSettings):
     # The web app's public URL. OAuth callbacks return through its /api rewrite,
     # so the session cookie is first-party.
     public_web_url: str = "http://localhost:3000"
-    # OAuth sign-in. A provider is offered only when both its values are set.
+    # OAuth sign-in. A provider is offered only when both its values are set: create an
+    # OAuth app at the provider with callback
+    # <public_web_url>/api/v1/auth/oauth/<google|github>/callback.
+    # Google OAuth client id.
     oauth_google_client_id: str | None = None
+    # Google OAuth client secret.
     oauth_google_client_secret: SecretStr | None = None
+    # GitHub OAuth app client id.
     oauth_github_client_id: str | None = None
+    # GitHub OAuth app client secret.
     oauth_github_client_secret: SecretStr | None = None
 
     # Users' own provider API keys ("bring your own key") are stored encrypted with a
@@ -83,7 +105,9 @@ class Settings(BaseSettings):
     # add keys. To rotate: raise the version, set the new secret, and list the old one
     # as "1:<old secret>" in credentials_previous_secrets (comma-separated).
     credentials_secret: SecretStr | None = None
+    # Version of credentials_secret; stored with each key it encrypts.
     credentials_key_version: int = 1
+    # Old secrets still able to decrypt: "1:<old secret>,2:<...>".
     credentials_previous_secrets: SecretStr | None = None
 
     # Send Strict-Transport-Security. Only when the API is reached over HTTPS only.
@@ -92,9 +116,11 @@ class Settings(BaseSettings):
     # Shared rate-limit store. Required to run more than one API replica.
     redis_url: SecretStr | None = None
 
-    # Developer API keys (Authorization: Bearer cmp_...).
+    # Requests per minute, per developer API key (Authorization: Bearer cmp_...).
     api_key_rate_limit_per_minute: int = 60
+    # Most active developer keys a workspace may hold.
     api_keys_per_workspace: int = 25
+    # How long developer API request records are kept.
     api_usage_retention_days: int = 90
 
     # Private beta. "invite": new accounts (password or Google/GitHub) need an invitation
@@ -102,8 +128,16 @@ class Settings(BaseSettings):
     signup_mode: Literal["open", "invite"] = "open"
     # Counts (never text) recorded for each optimization, used to measure real savings.
     optimization_metrics_retention_days: int = 365
+    # Errors recorded by the API and reported by browsers (admin "Errors" view).
+    error_events_retention_days: int = 30
+    # Browser error reports accepted per minute, per IP.
+    client_error_rate_limit_per_minute: int = 20
+    # Shown on the Support and Privacy pages when set.
+    support_email: str | None = None
 
+    # Sign-in and sign-up attempts allowed per window, per IP and per account.
     auth_rate_limit_attempts: int = 10
+    # Length of that window.
     auth_rate_limit_window_seconds: int = 300
 
     @field_validator("allowed_origins", mode="before")
@@ -123,6 +157,7 @@ class Settings(BaseSettings):
         "oauth_google_client_secret",
         "oauth_github_client_id",
         "oauth_github_client_secret",
+        "support_email",
         mode="before",
     )
     @classmethod
