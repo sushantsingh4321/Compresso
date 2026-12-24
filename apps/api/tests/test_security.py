@@ -19,6 +19,7 @@ PUBLIC = {
     ("POST", "/api/v1/auth/login"),
     ("POST", "/api/v1/auth/logout"),
     ("GET", "/api/v1/auth/oauth/providers"),
+    ("GET", "/api/v1/auth/signup-mode"),
     ("GET", "/api/v1/auth/oauth/{provider}/start"),
     ("GET", "/api/v1/auth/oauth/{provider}/callback"),
 }
