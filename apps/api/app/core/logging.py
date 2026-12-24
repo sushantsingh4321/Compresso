@@ -66,11 +66,17 @@ class RequestContextMiddleware:
         try:
             await self.app(scope, receive, send_wrapper)
         finally:
+            duration_ms = round((time.perf_counter() - started) * 1000, 1)
             self.log.info(
                 "request",
                 method=scope["method"],
                 path=scope["path"],
                 status=status_code,
-                duration_ms=round((time.perf_counter() - started) * 1000, 1),
+                duration_ms=duration_ms,
             )
+            stats = getattr(getattr(scope.get("app"), "state", None), "request_stats", None)
+            if stats is not None:
+                from app.core.monitoring import route_template
+
+                stats.record(scope["method"], route_template(scope), status_code, duration_ms)
             structlog.contextvars.clear_contextvars()
