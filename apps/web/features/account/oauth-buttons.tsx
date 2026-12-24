@@ -10,7 +10,7 @@ const LINK =
   "inline-flex h-9 flex-1 items-center justify-center rounded-md border border-border bg-surface px-3 text-sm font-medium transition-colors";
 
 /** Sign in with a provider. Providers without server credentials are shown, disabled, and say so. */
-export function OAuthButtons() {
+export function OAuthButtons({ invite }: { invite?: string | null } = {}) {
   const params = useSearchParams();
   const next = safeNext(params.get("next"));
   const error = oauthErrorMessage(params.get("oauth_error"));
@@ -29,7 +29,7 @@ export function OAuthButtons() {
         <div className="flex gap-2">
           {list.map((p) =>
             p.configured ? (
-              <a key={p.id} href={oauthStartUrl(p.id, next)} className={`${LINK} hover:border-border-strong hover:bg-surface-2`}>
+              <a key={p.id} href={oauthStartUrl(p.id, next, invite)} className={`${LINK} hover:border-border-strong hover:bg-surface-2`}>
                 Continue with {p.name}
               </a>
             ) : (

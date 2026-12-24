@@ -4,11 +4,12 @@ import { PASSWORD_MAX_LENGTH, PASSWORD_MIN_LENGTH } from "@compresso/shared-cont
 import { zodResolver } from "@hookform/resolvers/zod";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
-import { useForm } from "react-hook-form";
+import { useForm, useWatch } from "react-hook-form";
 import { z } from "zod";
 
 import { Button } from "@/components/ui/button";
 import { OAuthButtons } from "@/features/account/oauth-buttons";
+import { useSignupMode } from "@/features/beta/api";
 import { TextField } from "@/components/ui/field";
 import { ApiError } from "@/lib/api";
 
@@ -26,6 +27,7 @@ const signupSchema = z.object({
     .string()
     .min(PASSWORD_MIN_LENGTH, `Use at least ${PASSWORD_MIN_LENGTH} characters.`)
     .max(PASSWORD_MAX_LENGTH, `Use ${PASSWORD_MAX_LENGTH} characters or fewer.`),
+  invite_code: z.string().max(100).optional(),
 });
 
 type LoginValues = z.infer<typeof loginSchema>;
@@ -83,9 +85,16 @@ export function LoginForm() {
 
 export function SignupForm() {
   const router = useRouter();
-  const next = safeNext(useSearchParams().get("next"));
+  const params = useSearchParams();
+  const next = safeNext(params.get("next"));
   const signup = useSignup();
-  const form = useForm<SignupValues>({ resolver: zodResolver(signupSchema) });
+  const mode = useSignupMode();
+  const inviteOnly = mode.data?.mode === "invite";
+  const form = useForm<SignupValues>({
+    resolver: zodResolver(signupSchema),
+    defaultValues: { invite_code: params.get("invite") ?? "" },
+  });
+  const invite = useWatch({ control: form.control, name: "invite_code" })?.trim() || null;
 
   const onSubmit = form.handleSubmit(async (values) => {
     try {
@@ -93,6 +102,7 @@ export function SignupForm() {
         email: values.email,
         password: values.password,
         display_name: values.display_name || null,
+        invite_code: inviteOnly ? values.invite_code?.trim() || null : null,
       });
       router.replace(next);
     } catch {
@@ -102,7 +112,27 @@ export function SignupForm() {
 
   return (
     <form onSubmit={onSubmit} noValidate className="flex flex-col gap-4">
-      <OAuthButtons />
+      {inviteOnly ? (
+        <div className="rounded-md border border-accent/30 bg-accent/5 px-3 py-2 text-[13px] text-fg-muted">
+          Compresso is in private beta. You need an invitation to create an account; existing accounts can{" "}
+          <Link href="/login" className="text-fg underline-offset-4 hover:underline">
+            sign in
+          </Link>{" "}
+          as usual.
+        </div>
+      ) : null}
+      {inviteOnly ? (
+        <TextField
+          label="Invitation code"
+          autoComplete="off"
+          spellCheck={false}
+          placeholder="inv_…"
+          hint={invite ? "Also used if you continue with Google or GitHub." : "From the invitation link you were sent."}
+          error={form.formState.errors.invite_code?.message}
+          {...form.register("invite_code")}
+        />
+      ) : null}
+      <OAuthButtons invite={inviteOnly ? invite : null} />
       <FormError error={signup.error} />
       <TextField label="Name (optional)" autoComplete="name" autoFocus error={form.formState.errors.display_name?.message} {...form.register("display_name")} />
       <TextField label="Email" type="email" autoComplete="email" error={form.formState.errors.email?.message} {...form.register("email")} />

@@ -23,6 +23,8 @@ export const OAUTH_ERRORS: Record<string, string> = {
     "An account with this email already exists. Sign in with your password, then link the provider in Settings.",
   identity_in_use: "That provider account is already linked to a different Compresso account.",
   account_inactive: "This account is not active.",
+  invite_required: "Compresso is in private beta: creating an account needs an invitation link.",
+  invite_invalid: "That invitation can't be used: it may have expired, been used or been withdrawn.",
 };
 
 export function oauthErrorMessage(code: string | null): string | null {
@@ -30,8 +32,9 @@ export function oauthErrorMessage(code: string | null): string | null {
   return OAUTH_ERRORS[code] ?? "Sign-in with the provider failed. Try again.";
 }
 
-export function oauthStartUrl(provider: string, next: string): string {
-  return `/api/v1/auth/oauth/${provider}/start?next=${encodeURIComponent(next)}`;
+export function oauthStartUrl(provider: string, next: string, invite?: string | null): string {
+  const url = `/api/v1/auth/oauth/${provider}/start?next=${encodeURIComponent(next)}`;
+  return invite ? `${url}&invite=${encodeURIComponent(invite)}` : url;
 }
 
 export function useOAuthProviders() {
