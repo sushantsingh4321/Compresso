@@ -126,9 +126,20 @@ def _tagged(name: str, body: str) -> str:
 
 
 class AnthropicRewriter:
-    def __init__(self, api_key: str, model: str, timeout: float = 300.0) -> None:
+    def __init__(
+        self, api_key: str, model: str, timeout: float = 300.0, *, owner: str = "server"
+    ) -> None:
         self.model = model
+        #: Whose key this is: "server" (COMPRESSO_ANTHROPIC_API_KEY) or "workspace".
+        self.owner = owner
         self._client = anthropic.AsyncAnthropic(api_key=api_key, max_retries=2, timeout=timeout)
+
+    async def aclose(self) -> None:
+        await self._client.close()
+
+    @property
+    def _whose(self) -> str:
+        return "Your" if self.owner == "workspace" else "The server's"
 
     async def _parse[T: BaseModel](
         self, system: str, user: str, schema: type[T], max_tokens: int
@@ -147,11 +158,11 @@ class AnthropicRewriter:
             )
         except anthropic.AuthenticationError as exc:
             raise LLMError(
-                "provider_auth_failed", "The server's Anthropic credentials were rejected."
+                "provider_auth_failed", f"{self._whose} Anthropic API key was rejected."
             ) from exc
         except anthropic.PermissionDeniedError as exc:
             raise LLMError(
-                "provider_forbidden", "The server's Anthropic credentials cannot use this model."
+                "provider_forbidden", f"{self._whose} Anthropic API key cannot use this model."
             ) from exc
         except anthropic.NotFoundError as exc:
             raise LLMError(

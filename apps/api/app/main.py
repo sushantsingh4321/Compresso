@@ -11,6 +11,7 @@ from redis.asyncio import Redis
 
 from app.api.v1.router import api_router
 from app.core.config import Settings, get_settings
+from app.core.crypto import CredentialCipher
 from app.core.csrf import OriginCheckMiddleware
 from app.core.db import Database
 from app.core.errors import install_error_handlers
@@ -76,6 +77,21 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.state.rewriter = (
         AnthropicRewriter(anthropic_key, settings.optimizer_llm_model) if anthropic_key else None
     )
+    app.state.llm_model = settings.optimizer_llm_model
+    # Users' own provider keys: stored only when a master secret is configured.
+    app.state.credential_cipher = (
+        CredentialCipher.from_secrets(
+            settings.credentials_secret.get_secret_value(),
+            settings.credentials_key_version,
+            settings.previous_credentials_secrets(),
+        )
+        if settings.credentials_secret
+        else None
+    )
+    # Outbound client for checking provider keys; None uses the SDK default (tests
+    # replace it with a mock transport).
+    app.state.anthropic_http_client = None
+    app.state.byok_clients = None
     # Outbound client for OAuth token and profile requests; created on first use.
     app.state.oauth_http = None
     # tiktoken caches its encoding files here too (read at first use).

@@ -188,17 +188,37 @@ MODELS: dict[str, ModelSpec] = {
 class TokenizerRegistry:
     """Builds adapters lazily and reports availability without loading anything heavy."""
 
-    def __init__(self, store: AssetStore, anthropic_api_key: str | None) -> None:
+    def __init__(
+        self,
+        store: AssetStore,
+        anthropic_api_key: str | None,
+        *,
+        parent: TokenizerRegistry | None = None,
+        key_owner: str = "server",
+    ) -> None:
         self.store = store
         self.anthropic_api_key = anthropic_api_key
+        self.key_owner = key_owner
+        self._parent = parent
         self._adapters: dict[str, Tokenizer] = {}
+
+    def with_anthropic_key(self, api_key: str) -> TokenizerRegistry:
+        """A view that counts Claude tokens with a workspace's own key.
+
+        Local tokenizers are shared with this registry, so nothing is loaded twice.
+        """
+        return TokenizerRegistry(self.store, api_key, parent=self, key_owner="workspace")
 
     def availability(self, model: ModelSpec) -> tuple[Availability, str | None]:
         spec = TOKENIZERS[model.tokenizer_id]
         if spec.implementation == "provider-api":
             if not self.anthropic_api_key:
                 return Availability.NEEDS_CREDENTIALS, (
-                    "Needs Anthropic API credentials on the server."
+                    "Needs an Anthropic API key: add yours in Settings."
+                )
+            if self.key_owner == "workspace":
+                return Availability.AVAILABLE, (
+                    "Sends the text to Anthropic to count it, with your Anthropic key."
                 )
             return Availability.AVAILABLE, "Sends the text to Anthropic to count it."
         if spec.asset is not None:
@@ -218,6 +238,8 @@ class TokenizerRegistry:
         # Provider adapters are per model (each Claude model has its own count);
         # local adapters are shared by every model that uses the same tokenizer.
         key = model.id if model.provider is Provider.ANTHROPIC else model.tokenizer_id
+        if self._parent is not None and model.provider is not Provider.ANTHROPIC:
+            return self._parent.adapter(model)
         if key not in self._adapters:
             self._adapters[key] = self._build(model)
         return self._adapters[key]
