@@ -6,6 +6,8 @@ import type {
   AdminUserOut,
   AdminUserUpdate,
   AuditListOut,
+  ErrorsOut,
+  HealthOut,
 } from "@compresso/shared-contracts";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 
@@ -37,4 +39,16 @@ export function useUpdateUser() {
       api<AdminUserOut>(`/admin/users/${id}`, { method: "PATCH", json: body }),
     onSuccess: () => client.invalidateQueries({ queryKey: ["admin"] }),
   });
+}
+
+export function useHealth() {
+  return useQuery({
+    queryKey: ["admin", "health"],
+    queryFn: () => api<HealthOut>("/admin/health"),
+    refetchInterval: 30_000,
+  });
+}
+
+export function useErrorGroups(days: number) {
+  return useQuery({ queryKey: ["admin", "errors", days], queryFn: () => api<ErrorsOut>(`/admin/errors?days=${days}`) });
 }

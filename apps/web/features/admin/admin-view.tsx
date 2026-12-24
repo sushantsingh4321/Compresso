@@ -13,6 +13,7 @@ import { formatWhen } from "@/features/history/verdict";
 import { usePlan } from "@/features/plans/api";
 import { ApiError } from "@/lib/api";
 
+import { OperationsAdmin } from "./operations";
 import { ADMIN_PAGE_SIZE, useAdminOverview, useAdminUsers, useAudit, useUpdateUser } from "./api";
 
 function errorText(error: unknown): string {
@@ -236,11 +237,12 @@ function Audit() {
 const SECTIONS = [
   { value: "accounts", label: "Accounts" },
   { value: "beta", label: "Private beta" },
+  { value: "operations", label: "Operations" },
 ] as const;
 
 export function AdminView() {
   const session = useSession();
-  const [section, setSection] = useState<"accounts" | "beta">("accounts");
+  const [section, setSection] = useState<(typeof SECTIONS)[number]["value"]>("accounts");
   if (!session.data) return null;
   if (!session.data.user.is_admin) {
     return (
@@ -259,8 +261,10 @@ export function AdminView() {
           <Users />
           <Audit />
         </>
-      ) : (
+      ) : section === "beta" ? (
         <BetaAdmin />
+      ) : (
+        <OperationsAdmin />
       )}
     </div>
   );
