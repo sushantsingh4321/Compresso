@@ -7,6 +7,8 @@ from app.api.deps import DbSession, SettingsDep
 from app.core.config import Settings
 from app.core.errors import ErrorResponse, PayloadTooLarge, RateLimited
 from app.core.rate_limit import RateLimiter
+from app.models import Workspace
+from app.modules.beta.metrics import record_event
 from app.modules.credentials.resolve import Providers, optional_workspace, providers_for
 from app.modules.developer.keys import CurrentPrincipal, Principal, workspace_of
 from app.modules.optimization import service
@@ -64,7 +66,7 @@ async def optimize_capabilities(
 
 async def _meter(
     db: AsyncSession, principal: Principal, request: Request, metric: Metric, use_llm: bool
-) -> Providers:
+) -> tuple[Providers, Workspace]:
     workspace = await workspace_of(db, principal)
     await consume(db, workspace, metric)
     providers = await providers_for(request, db, workspace)
@@ -72,7 +74,7 @@ async def _meter(
     # provider bills you, so they do not.
     if use_llm and providers.anthropic_key == "server":
         await consume(db, workspace, Metric.CLAUDE)
-    return providers
+    return providers, workspace
 
 
 async def _optimize(
@@ -86,8 +88,8 @@ async def _optimize(
     user_id = str(principal.user.id)
     _check_size(settings, body.text)
     await _rate_limit(request, f"optimize:{user_id}")
-    providers = await _meter(db, principal, request, Metric.OPTIMIZE, body.use_llm)
-    return await service.optimize(
+    providers, workspace = await _meter(db, principal, request, Metric.OPTIMIZE, body.use_llm)
+    out = await service.optimize(
         providers.registry,
         providers.rewriter,
         settings,
@@ -96,6 +98,10 @@ async def _optimize(
         mode,
         body,
     )
+    # Counts only, to measure real savings; the text is not stored.
+    record_event(db, workspace, principal, len(body.text), out)
+    await db.commit()
+    return out
 
 
 @router.post("/optimize/text", response_model=OptimizeOut, responses=ERRORS)
@@ -137,7 +143,7 @@ async def verify(
     """Check that a rewrite keeps the original's critical information, and count both."""
     _check_size(settings, body.original, body.optimized)
     await _rate_limit(request, f"verify:{principal.user.id}")
-    providers = await _meter(db, principal, request, Metric.VERIFY, body.use_llm)
+    providers, _ = await _meter(db, principal, request, Metric.VERIFY, body.use_llm)
     return await service.verify(
         providers.registry,
         providers.rewriter,
