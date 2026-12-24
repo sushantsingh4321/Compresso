@@ -42,11 +42,16 @@ export async function toApiError(response: Response): Promise<ApiError> {
     // Non-JSON body: usually the API is down and the dev proxy answered instead.
   }
   if (isErrorResponse(body)) {
+    const requestId = body.error.request_id ?? response.headers.get("x-request-id");
     return new ApiError({
       status: response.status,
       code: body.error.code,
-      message: body.error.message,
-      requestId: body.error.request_id ?? response.headers.get("x-request-id"),
+      // Server errors carry a reference so support can find the log entry.
+      message:
+        response.status >= 500 && requestId
+          ? `${body.error.message} (reference ${requestId.slice(0, 12)})`
+          : body.error.message,
+      requestId,
       details: body.error.details,
     });
   }

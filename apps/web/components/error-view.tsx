@@ -1,15 +1,19 @@
 "use client";
 
 import Link from "next/link";
+import { useEffect } from "react";
 
 import { Button, buttonClasses } from "@/components/ui/button";
+import { reportError } from "@/lib/report-error";
 
 /**
- * Shown when a page fails to render. Error tracking is not configured on this
- * server, so nothing is reported automatically; the reference helps support find
- * the server log entry.
+ * Shown when a page fails to render. The error is reported to Compresso's own error
+ * log; the reference helps support find it.
  */
 export function ErrorView({ error, reset }: { error: Error & { digest?: string }; reset: () => void }) {
+  useEffect(() => {
+    reportError("render", error, error.digest);
+  }, [error]);
   return (
     <main className="flex min-h-[60dvh] flex-col items-center justify-center gap-4 px-6 text-center">
       <h1 className="text-xl font-semibold tracking-tight">Something went wrong on this page</h1>
