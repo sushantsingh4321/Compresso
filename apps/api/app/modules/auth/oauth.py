@@ -22,6 +22,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.config import Settings
 from app.models import OAuthAccount, User, UserStatus, Workspace, WorkspaceType
+from app.modules.beta import invites
 
 STATE_COOKIE = "compresso_oauth"
 STATE_TTL_SECONDS = 600
@@ -99,15 +100,23 @@ def _sign(payload: str, secret: str) -> str:
     return _b64(hmac.new(secret.encode(), payload.encode(), hashlib.sha256).digest())
 
 
-def new_state(provider: str, next_path: str, secret: str) -> tuple[str, str, str]:
+def new_state(
+    provider: str, next_path: str, secret: str, invite: str | None = None
+) -> tuple[str, str, str]:
     """Return (state, code_challenge, cookie value)."""
     state = secrets.token_urlsafe(32)
     verifier = secrets.token_urlsafe(48)
     challenge = _b64(hashlib.sha256(verifier.encode()).digest())
-    body = json.dumps(
-        {"p": provider, "s": state, "v": verifier, "n": next_path, "t": int(time.time())},
-        separators=(",", ":"),
-    )
+    data: dict[str, Any] = {
+        "p": provider,
+        "s": state,
+        "v": verifier,
+        "n": next_path,
+        "t": int(time.time()),
+    }
+    if invite:
+        data["i"] = invite
+    body = json.dumps(data, separators=(",", ":"))
     payload = _b64(body.encode())
     return state, challenge, f"{payload}.{_sign(payload, secret)}"
 
@@ -214,7 +223,13 @@ async def fetch_identity(
 
 
 async def resolve_user(
-    db: AsyncSession, provider: str, identity: Identity, signed_in: User | None
+    db: AsyncSession,
+    provider: str,
+    identity: Identity,
+    signed_in: User | None,
+    *,
+    invite_only: bool = False,
+    invite_code: str | None = None,
 ) -> User:
     """Find, link or create the account for a provider identity.
 
@@ -252,6 +267,14 @@ async def resolve_user(
     email = identity.email.strip().lower()
     if await db.scalar(select(User.id).where(User.email == email)) is not None:
         raise OAuthFailure("account_exists")
+    invite = None
+    if invite_only:
+        try:
+            invite = await invites.redeem(db, invite_code, email)
+        except invites.InviteRequired as exc:
+            raise OAuthFailure("invite_required") from exc
+        except invites.InviteInvalid as exc:
+            raise OAuthFailure("invite_invalid") from exc
     user = User(
         email=email,
         password_hash=None,
@@ -260,6 +283,7 @@ async def resolve_user(
         if identity.avatar_url and len(identity.avatar_url) <= 2048
         else None,
         email_verified=True,
+        invite_id=invite.id if invite else None,
     )
     db.add_all(
         [

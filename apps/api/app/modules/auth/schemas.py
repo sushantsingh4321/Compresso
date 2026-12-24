@@ -13,6 +13,8 @@ class SignupRequest(BaseModel):
     email: EmailStr
     password: str = Field(min_length=PASSWORD_MIN, max_length=PASSWORD_MAX)
     display_name: str | None = Field(default=None, max_length=120)
+    #: Required while signups are invite-only (GET /auth/signup-mode).
+    invite_code: str | None = Field(default=None, max_length=100)
 
     @field_validator("display_name")
     @classmethod

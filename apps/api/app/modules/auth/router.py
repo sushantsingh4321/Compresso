@@ -15,6 +15,7 @@ from app.modules.auth.schemas import (
     UserOut,
     WorkspaceOut,
 )
+from app.modules.beta import invites
 
 router = APIRouter(prefix="/auth", tags=["auth"])
 
@@ -57,9 +58,14 @@ async def signup(
     body: SignupRequest, request: Request, response: Response, db: DbSession, settings: SettingsDep
 ) -> SessionOut:
     await _check_rate(request, f"signup:{_client_ip(request)}")
+    invite = None
+    if settings.signup_mode == "invite":
+        invite = await invites.redeem(db, body.invite_code, body.email)
     user, workspace = await service.create_account(
         db, email=body.email, password=body.password, display_name=body.display_name
     )
+    if invite is not None:
+        user.invite_id = invite.id
     token, _ = await service.start_session(
         db,
         user=user,

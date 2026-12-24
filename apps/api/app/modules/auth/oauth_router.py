@@ -113,6 +113,7 @@ async def start(
     request: Request,
     settings: SettingsDep,
     next: Annotated[str | None, Query(max_length=512)] = None,
+    invite: Annotated[str | None, Query(max_length=100)] = None,
 ) -> RedirectResponse:
     """Begin sign-in (or linking, when signed in) with a provider."""
     p = _provider(provider)
@@ -120,7 +121,7 @@ async def start(
         raise OAuthNotConfigured(f"{p.name} sign-in is not configured on this server.")
     await _check_rate(request, f"oauth:{_client_ip(request)}")
     secret = settings.session_secret.get_secret_value()
-    state, challenge, cookie = oauth.new_state(p.id, oauth.safe_next(next), secret)
+    state, challenge, cookie = oauth.new_state(p.id, oauth.safe_next(next), secret, invite)
     response = RedirectResponse(oauth.authorize_url(settings, p, state, challenge), 307)
     response.set_cookie(
         oauth.STATE_COOKIE,
@@ -159,7 +160,14 @@ async def callback(
         if not code:
             raise oauth.OAuthFailure("provider_error")
         identity = await oauth.fetch_identity(_http(request), settings, p, code, str(data["v"]))
-        user = await oauth.resolve_user(db, p.id, identity, signed_in)
+        user = await oauth.resolve_user(
+            db,
+            p.id,
+            identity,
+            signed_in,
+            invite_only=settings.signup_mode == "invite",
+            invite_code=data.get("i"),
+        )
     except oauth.OAuthFailure as exc:
         await db.rollback()
         return _fail(settings, exc.code, linking)
