@@ -6,6 +6,7 @@ from app.modules.account.router import router as account_router
 from app.modules.admin.router import router as admin_router
 from app.modules.auth.oauth_router import router as oauth_router
 from app.modules.auth.router import router as auth_router
+from app.modules.credentials.router import router as credentials_router
 from app.modules.developer.router import router as developer_router
 from app.modules.documents.router import router as documents_router
 from app.modules.history.router import router as history_router
@@ -29,3 +30,4 @@ api_router.include_router(account_router)
 api_router.include_router(developer_router)
 api_router.include_router(plans_router)
 api_router.include_router(admin_router)
+api_router.include_router(credentials_router)
