@@ -112,6 +112,8 @@ with Google and GitHub. Terraform doesn't overwrite values you set there.
 
 ## Configuration reference
 
+Every API setting, generated from the code: [environment variables](../reference/environment.md).
+
 The API refuses to start in `staging`/`production` with development defaults: it needs a
 session secret of at least 32 characters, secure cookies, and `https://` public URL and
 allowed origins. Everything else is in `.env.example`.

@@ -149,8 +149,10 @@ edits unapplied.
   - No server errors. Requests above the per-key limit got 429 as designed.
 - The web app now has error pages (`app/error.tsx`, `app/workspace/error.tsx`). A rendering
   failure shows "Try again" and a reference instead of a blank page.
-- **Error tracking is not configured**: failures are logged by the API (JSON logs in
-  CloudWatch on AWS) and are not sent to an error-tracking service.
+- Error tracking was not built in Phase 8. Phase 9 records server and browser errors in the
+  database and shows them under Administration → Operations
+  ([administration](../guides/administration.md#operations)). No outside error-tracking
+  service is connected.
 
 ## Onboarding
 

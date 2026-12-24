@@ -124,3 +124,15 @@ Metered endpoints return 429 `quota_exceeded` (with `details.metric`, `details.l
 `details.resets_at`) once a workspace reaches its plan's monthly limit for that feature;
 the per-minute 429 `rate_limited` is separate. `UserOut` now has `is_admin` and
 `WorkspaceOut` has `plan`.
+
+Phase 9 (public launch):
+
+| Endpoint | Auth | Purpose |
+|---|---|---|
+| `GET /api/v1/plans` | public | The listed plans with their monthly limits, the metered features with labels, `billing_configured` (false: nothing is for sale) and `signup_mode`. Used by the Pricing page. |
+| `GET /api/v1/support` | public | `{"email": ...}`: the support address (`COMPRESSO_SUPPORT_EMAIL`), or null. |
+| `POST /api/v1/client-errors` | public | A browser error report: `kind` (`render`, `error`, `rejection`), `message` (only its first line is kept), `page` (path; query and fragment are dropped), optional `digest` and `release`. 204. Rate limited per IP (`COMPRESSO_CLIENT_ERROR_RATE_LIMIT_PER_MINUTE`, 429). Linked to the account when signed in. |
+| `GET /api/v1/admin/errors?days=` | administrator | Error groups over 1–90 days: source (`api`/`web`), kind, where it happened, route, count, accounts affected, first and last time, last request id and release. Server errors are recorded by the API itself, without the exception's message. |
+| `GET /api/v1/admin/health` | administrator | Checks (`database`, `redis`, `anthropic`, `error_tracking`: `ok`, `unavailable` or `not_configured`) and request counts, 4xx/5xx and p50/p95 latency per route over the last 15 minutes, for the API process that answered (`scope: "this_process"`). |
+
+Every error response's codes are listed in [troubleshooting](../guides/troubleshooting.md).

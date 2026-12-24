@@ -8,3 +8,6 @@ github_repository = "" # owner/name, to create the GitHub Actions deploy role
 
 # Private beta: invitation-only signups. Set to "open" at public launch.
 signup_mode = "invite"
+
+# Shown on the Support and Privacy pages.
+support_email = ""

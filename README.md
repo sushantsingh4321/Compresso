@@ -17,6 +17,11 @@ need to, and rewrites them only when the meaning is verified to survive.
 > Phase 8 adds the [private beta](docs/architecture/private-beta.md): invite-only signups,
 > feedback and result ratings, savings measured on real requests (counts only), a labelled
 > evaluation of the meaning check, error pages and a getting-started checklist.
+> Phase 9 prepares the public launch: the [documentation centre](docs/README.md) (also at
+> `/docs` in the web app), Pricing (plan limits; nothing is for sale), Privacy and Support
+> pages, error tracking for server and browser errors, and an admin Operations view with
+> health checks and per-route latency. See the [launch checklist](docs/operations/launch-checklist.md)
+> for what is still to decide (payments, password reset, terms of service).
 > Provider sign-in needs `COMPRESSO_OAUTH_*` credentials; without them it is shown as not configured.
 > Claude rewrites, meaning review and exact Claude token counts need an Anthropic key: either
 > the user's own, added in Settings ([provider keys](docs/security/provider-keys.md), needs

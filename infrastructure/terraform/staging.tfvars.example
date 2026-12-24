@@ -16,3 +16,6 @@ create_github_oidc_provider = true
 
 # Private beta: invitation-only signups. Set to "open" at public launch.
 signup_mode = "invite"
+
+# Shown on the Support and Privacy pages.
+support_email = ""

@@ -158,3 +158,9 @@ variable "signup_mode" {
     error_message = "signup_mode must be \"invite\" or \"open\"."
   }
 }
+
+variable "support_email" {
+  description = "Support address shown on the Support and Privacy pages. Empty: none is shown."
+  type        = string
+  default     = ""
+}
