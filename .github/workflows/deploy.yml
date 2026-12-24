@@ -57,6 +57,7 @@ jobs:
           context: .
           file: infrastructure/docker/web.Dockerfile
           platforms: linux/amd64
+          build-args: RELEASE=${{ env.TAG }}
           push: true
           tags: ${{ steps.ecr.outputs.registry }}/compresso/web:${{ env.TAG }}
           cache-from: type=gha,scope=web
