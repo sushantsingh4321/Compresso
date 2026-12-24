@@ -106,6 +106,7 @@ async def test_maintenance_purges(authed: AsyncClient, app: FastAPI, settings: S
         "saved_results": 0,
         "api_usage": 1,
         "measurements": 1,
+        "errors": 0,
     }
     async with app.state.db.sessionmaker() as s:
         await s.execute(update(Workspace).values(history_retention_days=7))
@@ -115,6 +116,7 @@ async def test_maintenance_purges(authed: AsyncClient, app: FastAPI, settings: S
         "saved_results": 1,
         "api_usage": 0,
         "measurements": 0,
+        "errors": 0,
     }
     async with app.state.db.sessionmaker() as s:
         assert await s.scalar(select(func.count()).select_from(OptimizationRun)) == 1

@@ -4,7 +4,8 @@ Deletes, across all workspaces:
 - browser sessions that expired or were revoked more than a day ago;
 - saved results older than their workspace's retention period;
 - API usage rows older than COMPRESSO_API_USAGE_RETENTION_DAYS;
-- optimization measurements older than COMPRESSO_OPTIMIZATION_METRICS_RETENTION_DAYS.
+- optimization measurements older than COMPRESSO_OPTIMIZATION_METRICS_RETENTION_DAYS;
+- error events older than COMPRESSO_ERROR_EVENTS_RETENTION_DAYS.
 
 Safe to run repeatedly. In production it runs as a scheduled ECS task (Phase 7); the
 same deletions still happen on read, so a missed run never shows expired data.
@@ -20,7 +21,14 @@ from sqlalchemy import delete, or_, select
 
 from app.core.config import Settings
 from app.core.db import Database
-from app.models import ApiUsage, OptimizationEvent, OptimizationRun, UserSession, Workspace
+from app.models import (
+    ApiUsage,
+    ErrorEvent,
+    OptimizationEvent,
+    OptimizationRun,
+    UserSession,
+    Workspace,
+)
 from app.models._mixins import utcnow
 
 GRACE = timedelta(days=1)
@@ -29,7 +37,7 @@ GRACE = timedelta(days=1)
 async def run(settings: Settings) -> dict[str, int]:
     db = Database(settings.database_dsn)
     now = utcnow()
-    counts = {"sessions": 0, "saved_results": 0, "api_usage": 0, "measurements": 0}
+    counts = {"sessions": 0, "saved_results": 0, "api_usage": 0, "measurements": 0, "errors": 0}
     try:
         async with db.sessionmaker() as s:
             r = await s.execute(
@@ -67,6 +75,14 @@ async def run(settings: Settings) -> dict[str, int]:
                 )
             )
             counts["measurements"] = int(getattr(r, "rowcount", 0) or 0)
+
+            r = await s.execute(
+                delete(ErrorEvent).where(
+                    ErrorEvent.created_at
+                    < now - timedelta(days=settings.error_events_retention_days)
+                )
+            )
+            counts["errors"] = int(getattr(r, "rowcount", 0) or 0)
             await s.commit()
     finally:
         await db.dispose()

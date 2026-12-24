@@ -14,6 +14,7 @@ from app.models import (
     ApiKey,
     ApiUsage,
     AuditEvent,
+    ErrorEvent,
     Feedback,
     Invite,
     OAuthAccount,
@@ -98,6 +99,11 @@ async def export(db: AsyncSession, user: User) -> dict[str, Any]:
         )
     )
     sessions = list(await db.scalars(select(UserSession).where(UserSession.user_id == user.id)))
+    errors = list(
+        await db.scalars(
+            select(ErrorEvent).where(ErrorEvent.user_id == user.id).order_by(ErrorEvent.created_at)
+        )
+    )
     feedback = list(
         await db.scalars(
             select(Feedback).where(Feedback.user_id == user.id).order_by(Feedback.created_at)
@@ -214,6 +220,18 @@ async def export(db: AsyncSession, user: User) -> dict[str, Any]:
             }
             for f in feedback
         ],
+        #: Errors you ran into, as recorded for the operators (no request content).
+        "errors": [
+            {
+                "created_at": _iso(e.created_at),
+                "source": e.source,
+                "kind": e.kind,
+                "message": e.message,
+                "route": e.route,
+                "request_id": e.request_id,
+            }
+            for e in errors
+        ],
         #: Counts recorded for each optimization (no text), used to measure savings.
         "optimization_measurements": [
             {
@@ -295,6 +313,7 @@ async def delete_account(db: AsyncSession, user: User, body: DeleteAccountReques
     await db.execute(delete(OptimizationEvent).where(OptimizationEvent.workspace_id.in_(ids)))
     await db.execute(delete(Feedback).where(Feedback.user_id == user.id))
     await db.execute(update(Invite).where(Invite.created_by == user.id).values(created_by=None))
+    await db.execute(update(ErrorEvent).where(ErrorEvent.user_id == user.id).values(user_id=None))
     await db.execute(
         update(AuditEvent).where(AuditEvent.actor_user_id == user.id).values(actor_user_id=None)
     )
