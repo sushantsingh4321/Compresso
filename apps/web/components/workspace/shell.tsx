@@ -70,6 +70,19 @@ function Account() {
   );
 }
 
+function HelpLinks() {
+  return (
+    <div className="flex gap-3 px-2 pb-1 text-[12px] text-fg-subtle">
+      <Link href="/docs" className="hover:text-fg">
+        Docs
+      </Link>
+      <Link href="/support" className="hover:text-fg">
+        Support
+      </Link>
+    </div>
+  );
+}
+
 export function WorkspaceShell({ children }: { children: ReactNode }) {
   const pathname = usePathname();
   const router = useRouter();
@@ -117,6 +130,7 @@ export function WorkspaceShell({ children }: { children: ReactNode }) {
           <NavList pathname={pathname} />
         </nav>
         <div className="px-2 pb-2">
+          <HelpLinks />
           <FeedbackButton />
         </div>
         <Account />
@@ -144,6 +158,7 @@ export function WorkspaceShell({ children }: { children: ReactNode }) {
           <div id="mobile-nav" className="border-b border-border bg-surface lg:hidden">
             <nav className="p-2" aria-label="Workspace">
               <NavList pathname={pathname} onNavigate={() => setMobileOpen(false)} />
+              <HelpLinks />
               <FeedbackButton />
             </nav>
             <Account />

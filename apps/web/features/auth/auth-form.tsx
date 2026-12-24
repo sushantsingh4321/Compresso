@@ -147,6 +147,13 @@ export function SignupForm() {
       <Button type="submit" variant="primary" loading={signup.isPending} className="mt-1">
         Create account
       </Button>
+      <p className="text-center text-[12px] text-fg-subtle">
+        See what Compresso stores and why on the{" "}
+        <Link href="/privacy" className="text-fg-muted underline-offset-4 hover:underline">
+          Privacy
+        </Link>{" "}
+        page.
+      </p>
       <p className="text-center text-[13px] text-fg-muted">
         Already have an account?{" "}
         <Link href="/login" className="text-fg underline-offset-4 hover:underline">
