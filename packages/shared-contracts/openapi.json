@@ -920,6 +920,94 @@
         "title": "CategoryCheckOut",
         "type": "object"
       },
+      "CheckOut": {
+        "properties": {
+          "detail": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Detail"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "ok",
+              "unavailable",
+              "not_configured"
+            ],
+            "title": "Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "name",
+          "status"
+        ],
+        "title": "CheckOut",
+        "type": "object"
+      },
+      "ClientErrorRequest": {
+        "properties": {
+          "digest": {
+            "anyOf": [
+              {
+                "maxLength": 64,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Digest"
+          },
+          "kind": {
+            "enum": [
+              "render",
+              "error",
+              "rejection"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "message": {
+            "maxLength": 2000,
+            "title": "Message",
+            "type": "string"
+          },
+          "page": {
+            "maxLength": 200,
+            "title": "Page",
+            "type": "string"
+          },
+          "release": {
+            "anyOf": [
+              {
+                "maxLength": 64,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Release"
+          }
+        },
+        "required": [
+          "kind",
+          "message",
+          "page"
+        ],
+        "title": "ClientErrorRequest",
+        "type": "object"
+      },
       "CompareOut": {
         "properties": {
           "rows": {
@@ -1634,6 +1722,89 @@
         "title": "ErrorBody",
         "type": "object"
       },
+      "ErrorGroupOut": {
+        "properties": {
+          "events": {
+            "title": "Events",
+            "type": "integer"
+          },
+          "fingerprint": {
+            "title": "Fingerprint",
+            "type": "string"
+          },
+          "first_seen": {
+            "format": "date-time",
+            "title": "First Seen",
+            "type": "string"
+          },
+          "kind": {
+            "title": "Kind",
+            "type": "string"
+          },
+          "last_release": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Last Release"
+          },
+          "last_request_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Last Request Id"
+          },
+          "last_seen": {
+            "format": "date-time",
+            "title": "Last Seen",
+            "type": "string"
+          },
+          "message": {
+            "title": "Message",
+            "type": "string"
+          },
+          "route": {
+            "title": "Route",
+            "type": "string"
+          },
+          "source": {
+            "enum": [
+              "api",
+              "web"
+            ],
+            "title": "Source",
+            "type": "string"
+          },
+          "users": {
+            "title": "Users",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "fingerprint",
+          "source",
+          "kind",
+          "message",
+          "route",
+          "events",
+          "users",
+          "first_seen",
+          "last_seen",
+          "last_request_id",
+          "last_release"
+        ],
+        "title": "ErrorGroupOut",
+        "type": "object"
+      },
       "ErrorResponse": {
         "properties": {
           "error": {
@@ -1644,6 +1815,38 @@
           "error"
         ],
         "title": "ErrorResponse",
+        "type": "object"
+      },
+      "ErrorsOut": {
+        "properties": {
+          "days": {
+            "title": "Days",
+            "type": "integer"
+          },
+          "events": {
+            "title": "Events",
+            "type": "integer"
+          },
+          "external_tracking": {
+            "const": "not_configured",
+            "default": "not_configured",
+            "title": "External Tracking",
+            "type": "string"
+          },
+          "groups": {
+            "items": {
+              "$ref": "#/components/schemas/ErrorGroupOut"
+            },
+            "title": "Groups",
+            "type": "array"
+          }
+        },
+        "required": [
+          "days",
+          "events",
+          "groups"
+        ],
+        "title": "ErrorsOut",
         "type": "object"
       },
       "EvalCaseOut": {
@@ -2064,6 +2267,61 @@
           }
         },
         "title": "HTTPValidationError",
+        "type": "object"
+      },
+      "HealthOut": {
+        "properties": {
+          "checks": {
+            "items": {
+              "$ref": "#/components/schemas/CheckOut"
+            },
+            "title": "Checks",
+            "type": "array"
+          },
+          "environment": {
+            "title": "Environment",
+            "type": "string"
+          },
+          "routes": {
+            "items": {
+              "$ref": "#/components/schemas/RouteStatsOut"
+            },
+            "title": "Routes",
+            "type": "array"
+          },
+          "scope": {
+            "const": "this_process",
+            "default": "this_process",
+            "title": "Scope",
+            "type": "string"
+          },
+          "started_at": {
+            "format": "date-time",
+            "title": "Started At",
+            "type": "string"
+          },
+          "total": {
+            "$ref": "#/components/schemas/RouteStatsOut"
+          },
+          "version": {
+            "title": "Version",
+            "type": "string"
+          },
+          "window_minutes": {
+            "title": "Window Minutes",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "version",
+          "environment",
+          "started_at",
+          "window_minutes",
+          "total",
+          "routes",
+          "checks"
+        ],
+        "title": "HealthOut",
         "type": "object"
       },
       "HistorySummaryOut": {
@@ -2671,6 +2929,24 @@
           "limit"
         ],
         "title": "MeterOut",
+        "type": "object"
+      },
+      "MetricOut": {
+        "properties": {
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "label": {
+            "title": "Label",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "label"
+        ],
+        "title": "MetricOut",
         "type": "object"
       },
       "Mode": {
@@ -3521,6 +3797,44 @@
         "title": "ProviderName",
         "type": "string"
       },
+      "PublicPlansOut": {
+        "properties": {
+          "billing_configured": {
+            "title": "Billing Configured",
+            "type": "boolean"
+          },
+          "metrics": {
+            "items": {
+              "$ref": "#/components/schemas/MetricOut"
+            },
+            "title": "Metrics",
+            "type": "array"
+          },
+          "plans": {
+            "items": {
+              "$ref": "#/components/schemas/PlanOut"
+            },
+            "title": "Plans",
+            "type": "array"
+          },
+          "signup_mode": {
+            "enum": [
+              "open",
+              "invite"
+            ],
+            "title": "Signup Mode",
+            "type": "string"
+          }
+        },
+        "required": [
+          "plans",
+          "metrics",
+          "billing_configured",
+          "signup_mode"
+        ],
+        "title": "PublicPlansOut",
+        "type": "object"
+      },
       "ReadyOut": {
         "properties": {
           "checks": {
@@ -3659,6 +3973,58 @@
           "issues"
         ],
         "title": "ReviewOut",
+        "type": "object"
+      },
+      "RouteStatsOut": {
+        "properties": {
+          "client_errors": {
+            "title": "Client Errors",
+            "type": "integer"
+          },
+          "p50_ms": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "P50 Ms"
+          },
+          "p95_ms": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "P95 Ms"
+          },
+          "requests": {
+            "title": "Requests",
+            "type": "integer"
+          },
+          "route": {
+            "title": "Route",
+            "type": "string"
+          },
+          "server_errors": {
+            "title": "Server Errors",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "route",
+          "requests",
+          "client_errors",
+          "server_errors",
+          "p50_ms",
+          "p95_ms"
+        ],
+        "title": "RouteStatsOut",
         "type": "object"
       },
       "RuleFlagOut": {
@@ -4363,6 +4729,26 @@
         ],
         "title": "Status",
         "type": "string"
+      },
+      "SupportOut": {
+        "properties": {
+          "email": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Email"
+          }
+        },
+        "required": [
+          "email"
+        ],
+        "title": "SupportOut",
+        "type": "object"
       },
       "TextStatsOut": {
         "properties": {
@@ -5167,6 +5553,82 @@
         ]
       }
     },
+    "/api/v1/admin/errors": {
+      "get": {
+        "description": "Errors grouped by problem, most recent first (up to 100 groups).",
+        "operationId": "errors_api_v1_admin_errors_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "days",
+            "required": false,
+            "schema": {
+              "default": 7,
+              "maximum": 90,
+              "minimum": 1,
+              "title": "Days",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorsOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unprocessable Entity"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Too Many Requests"
+          }
+        },
+        "summary": "Errors",
+        "tags": [
+          "operations"
+        ]
+      }
+    },
     "/api/v1/admin/feedback": {
       "get": {
         "description": "Feedback from users, newest first, including texts users chose to attach.",
@@ -5398,6 +5860,68 @@
         "summary": "Update Feedback",
         "tags": [
           "beta"
+        ]
+      }
+    },
+    "/api/v1/admin/health": {
+      "get": {
+        "description": "Dependencies and request statistics of the API process that answers.",
+        "operationId": "health_api_v1_admin_health_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HealthOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unprocessable Entity"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Too Many Requests"
+          }
+        },
+        "summary": "Health",
+        "tags": [
+          "operations"
         ]
       }
     },
@@ -6664,6 +7188,71 @@
         "summary": "Signup Mode",
         "tags": [
           "beta"
+        ]
+      }
+    },
+    "/api/v1/client-errors": {
+      "post": {
+        "description": "Report an error the web app hit in the browser. Rate limited per address.",
+        "operationId": "client_error_api_v1_client_errors_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ClientErrorRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unprocessable Entity"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Too Many Requests"
+          }
+        },
+        "summary": "Client Error",
+        "tags": [
+          "operations"
         ]
       }
     },
@@ -8386,6 +8975,28 @@
         ]
       }
     },
+    "/api/v1/plans": {
+      "get": {
+        "description": "Plans offered on this server and their monthly limits. No prices: billing is not\nset up, so plans are assigned by an administrator.",
+        "operationId": "public_plans_api_v1_plans_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PublicPlansOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Public Plans",
+        "tags": [
+          "operations"
+        ]
+      }
+    },
     "/api/v1/pricing": {
       "get": {
         "description": "Official list prices per model, with source and date. Null where none is published.",
@@ -8755,6 +9366,28 @@
         "summary": "Update Project",
         "tags": [
           "projects"
+        ]
+      }
+    },
+    "/api/v1/support": {
+      "get": {
+        "description": "How to reach the people who run this server (COMPRESSO_SUPPORT_EMAIL).",
+        "operationId": "support_api_v1_support_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SupportOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Support",
+        "tags": [
+          "operations"
         ]
       }
     },

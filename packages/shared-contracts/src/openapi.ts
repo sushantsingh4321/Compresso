@@ -82,6 +82,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/admin/errors": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Errors
+         * @description Errors grouped by problem, most recent first (up to 100 groups).
+         */
+        get: operations["errors_api_v1_admin_errors_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/admin/feedback": {
         parameters: {
             query?: never;
@@ -120,6 +140,26 @@ export interface paths {
          * @description Mark feedback as new, reviewed or closed. Audited.
          */
         patch: operations["update_feedback_api_v1_admin_feedback__feedback_id__patch"];
+        trace?: never;
+    };
+    "/api/v1/admin/health": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Health
+         * @description Dependencies and request statistics of the API process that answers.
+         */
+        get: operations["health_api_v1_admin_health_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
         trace?: never;
     };
     "/api/v1/admin/invites": {
@@ -466,6 +506,26 @@ export interface paths {
         get: operations["signup_mode_api_v1_auth_signup_mode_get"];
         put?: never;
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/client-errors": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Client Error
+         * @description Report an error the web app hit in the browser. Rate limited per address.
+         */
+        post: operations["client_error_api_v1_client_errors_post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -910,6 +970,27 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/plans": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Public Plans
+         * @description Plans offered on this server and their monthly limits. No prices: billing is not
+         *     set up, so plans are assigned by an administrator.
+         */
+        get: operations["public_plans_api_v1_plans_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/pricing": {
         parameters: {
             query?: never;
@@ -971,6 +1052,26 @@ export interface paths {
         head?: never;
         /** Update Project */
         patch: operations["update_project_api_v1_projects__project_id__patch"];
+        trace?: never;
+    };
+    "/api/v1/support": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Support
+         * @description How to reach the people who run this server (COMPRESSO_SUPPORT_EMAIL).
+         */
+        get: operations["support_api_v1_support_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
         trace?: never;
     };
     "/api/v1/verify": {
@@ -1305,6 +1406,34 @@ export interface components {
             original_count: number;
             status: components["schemas"]["Status"];
         };
+        /** CheckOut */
+        CheckOut: {
+            /** Detail */
+            detail?: string | null;
+            /** Name */
+            name: string;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "ok" | "unavailable" | "not_configured";
+        };
+        /** ClientErrorRequest */
+        ClientErrorRequest: {
+            /** Digest */
+            digest?: string | null;
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "render" | "error" | "rejection";
+            /** Message */
+            message: string;
+            /** Page */
+            page: string;
+            /** Release */
+            release?: string | null;
+        };
         /** CompareOut */
         CompareOut: {
             /** Rows */
@@ -1529,9 +1658,58 @@ export interface components {
             /** Request Id */
             request_id?: string | null;
         };
+        /** ErrorGroupOut */
+        ErrorGroupOut: {
+            /** Events */
+            events: number;
+            /** Fingerprint */
+            fingerprint: string;
+            /**
+             * First Seen
+             * Format: date-time
+             */
+            first_seen: string;
+            /** Kind */
+            kind: string;
+            /** Last Release */
+            last_release: string | null;
+            /** Last Request Id */
+            last_request_id: string | null;
+            /**
+             * Last Seen
+             * Format: date-time
+             */
+            last_seen: string;
+            /** Message */
+            message: string;
+            /** Route */
+            route: string;
+            /**
+             * Source
+             * @enum {string}
+             */
+            source: "api" | "web";
+            /** Users */
+            users: number;
+        };
         /** ErrorResponse */
         ErrorResponse: {
             error: components["schemas"]["ErrorBody"];
+        };
+        /** ErrorsOut */
+        ErrorsOut: {
+            /** Days */
+            days: number;
+            /** Events */
+            events: number;
+            /**
+             * External Tracking
+             * @default not_configured
+             * @constant
+             */
+            external_tracking: "not_configured";
+            /** Groups */
+            groups: components["schemas"]["ErrorGroupOut"][];
         };
         /** EvalCaseOut */
         EvalCaseOut: {
@@ -1662,6 +1840,31 @@ export interface components {
         HTTPValidationError: {
             /** Detail */
             detail?: components["schemas"]["ValidationError"][];
+        };
+        /** HealthOut */
+        HealthOut: {
+            /** Checks */
+            checks: components["schemas"]["CheckOut"][];
+            /** Environment */
+            environment: string;
+            /** Routes */
+            routes: components["schemas"]["RouteStatsOut"][];
+            /**
+             * Scope
+             * @default this_process
+             * @constant
+             */
+            scope: "this_process";
+            /**
+             * Started At
+             * Format: date-time
+             */
+            started_at: string;
+            total: components["schemas"]["RouteStatsOut"];
+            /** Version */
+            version: string;
+            /** Window Minutes */
+            window_minutes: number;
         };
         /** HistorySummaryOut */
         HistorySummaryOut: {
@@ -1864,6 +2067,13 @@ export interface components {
             metric: string;
             /** Used */
             used: number;
+        };
+        /** MetricOut */
+        MetricOut: {
+            /** Id */
+            id: string;
+            /** Label */
+            label: string;
         };
         /**
          * Mode
@@ -2167,6 +2377,20 @@ export interface components {
          * @enum {string}
          */
         ProviderName: "anthropic";
+        /** PublicPlansOut */
+        PublicPlansOut: {
+            /** Billing Configured */
+            billing_configured: boolean;
+            /** Metrics */
+            metrics: components["schemas"]["MetricOut"][];
+            /** Plans */
+            plans: components["schemas"]["PlanOut"][];
+            /**
+             * Signup Mode
+             * @enum {string}
+             */
+            signup_mode: "open" | "invite";
+        };
         /** ReadyOut */
         ReadyOut: {
             /** Checks */
@@ -2223,6 +2447,21 @@ export interface components {
             issues: components["schemas"]["ReviewIssueOut"][];
             /** Model */
             model: string;
+        };
+        /** RouteStatsOut */
+        RouteStatsOut: {
+            /** Client Errors */
+            client_errors: number;
+            /** P50 Ms */
+            p50_ms: number | null;
+            /** P95 Ms */
+            p95_ms: number | null;
+            /** Requests */
+            requests: number;
+            /** Route */
+            route: string;
+            /** Server Errors */
+            server_errors: number;
         };
         /** RuleFlagOut */
         RuleFlagOut: {
@@ -2454,6 +2693,11 @@ export interface components {
          * @enum {string}
          */
         Status: "passed" | "warning" | "failed";
+        /** SupportOut */
+        SupportOut: {
+            /** Email */
+            email: string | null;
+        };
         /** TextStatsOut */
         TextStatsOut: {
             /** Characters */
@@ -2875,6 +3119,64 @@ export interface operations {
             };
         };
     };
+    errors_api_v1_admin_errors_get: {
+        parameters: {
+            query?: {
+                days?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorsOut"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Too Many Requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
     list_feedback_api_v1_admin_feedback_get: {
         parameters: {
             query?: {
@@ -2989,6 +3291,62 @@ export interface operations {
             };
             /** @description Not Found */
             404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Too Many Requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    health_api_v1_admin_health_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HealthOut"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -3982,6 +4340,64 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["SignupModeOut"];
+                };
+            };
+        };
+    };
+    client_error_api_v1_client_errors_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ClientErrorRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Too Many Requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
         };
@@ -5406,6 +5822,26 @@ export interface operations {
             };
         };
     };
+    public_plans_api_v1_plans_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PublicPlansOut"];
+                };
+            };
+        };
+    };
     list_pricing_api_v1_pricing_get: {
         parameters: {
             query?: never;
@@ -5714,6 +6150,26 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    support_api_v1_support_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SupportOut"];
                 };
             };
         };
