@@ -349,6 +349,55 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/credentials": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Credentials
+         * @description Provider keys saved for your workspace. Keys are never returned, only their last
+         *     four characters.
+         */
+        get: operations["list_credentials_api_v1_credentials_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/credentials/{provider}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Set Credential
+         * @description Add or replace your key for a provider.
+         *
+         *     The key is checked with the provider (a free request that lists one model), then
+         *     stored encrypted. Requests that need this provider then use your key, and your
+         *     provider bills you for them.
+         */
+        put: operations["set_credential_api_v1_credentials__provider__put"];
+        post?: never;
+        /**
+         * Delete Credential
+         * @description Delete your key for a provider. The server's own key, if any, is used again.
+         */
+        delete: operations["delete_credential_api_v1_credentials__provider__delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/developer/keys": {
         parameters: {
             query?: never;
@@ -568,6 +617,8 @@ export interface paths {
         /**
          * List Models
          * @description Supported models, their tokenizers and whether each can run on this server.
+         *
+         *     Signed in, availability also reflects your own provider keys (Settings).
          */
         get: operations["list_models_api_v1_models_get"];
         put?: never;
@@ -587,7 +638,9 @@ export interface paths {
         };
         /**
          * Optimize Capabilities
-         * @description Modes, levels and whether Claude rewriting is configured on this server.
+         * @description Modes, levels and whether Claude rewriting is available.
+         *
+         *     Signed in, this reflects your own Anthropic key (Settings) as well as the server's.
          */
         get: operations["optimize_capabilities_api_v1_optimize_capabilities_get"];
         put?: never;
@@ -1069,6 +1122,30 @@ export interface components {
             /** Status */
             status: string;
         };
+        /** CredentialOut */
+        CredentialOut: {
+            /** Created At */
+            created_at: string | null;
+            /** Hint */
+            hint: string | null;
+            provider: components["schemas"]["ProviderName"];
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "active" | "unreadable" | "none";
+            /** Updated At */
+            updated_at: string | null;
+            /** Used For */
+            used_for: string[];
+        };
+        /** CredentialsOut */
+        CredentialsOut: {
+            /** Enabled */
+            enabled: boolean;
+            /** Items */
+            items: components["schemas"]["CredentialOut"][];
+        };
         /** DayUsage */
         DayUsage: {
             /**
@@ -1249,6 +1326,12 @@ export interface components {
             available: boolean;
             /** Detail */
             detail: string;
+            /**
+             * Key
+             * @default none
+             * @enum {string}
+             */
+            key: "workspace" | "server" | "none";
             /** Model */
             model: string | null;
         };
@@ -1598,6 +1681,11 @@ export interface components {
          * @enum {string}
          */
         Provider: "openai" | "anthropic" | "google" | "meta";
+        /**
+         * ProviderName
+         * @enum {string}
+         */
+        ProviderName: "anthropic";
         /** ReadyOut */
         ReadyOut: {
             /** Checks */
@@ -1772,6 +1860,11 @@ export interface components {
         SessionOut: {
             user: components["schemas"]["UserOut"];
             workspace: components["schemas"]["WorkspaceOut"];
+        };
+        /** SetCredentialRequest */
+        SetCredentialRequest: {
+            /** Api Key */
+            api_key: string;
         };
         /** SignInMethodsOut */
         SignInMethodsOut: {
@@ -2883,6 +2976,207 @@ export interface operations {
             };
             /** @description Too Many Requests */
             429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    list_credentials_api_v1_credentials_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CredentialsOut"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Bad Gateway */
+            502: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Service Unavailable */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    set_credential_api_v1_credentials__provider__put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                provider: components["schemas"]["ProviderName"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SetCredentialRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CredentialOut"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Bad Gateway */
+            502: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Service Unavailable */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    delete_credential_api_v1_credentials__provider__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                provider: components["schemas"]["ProviderName"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Bad Gateway */
+            502: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Service Unavailable */
+            503: {
                 headers: {
                     [name: string]: unknown;
                 };

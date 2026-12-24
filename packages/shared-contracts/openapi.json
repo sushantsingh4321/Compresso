@@ -972,6 +972,95 @@
         "title": "CreatedKeyOut",
         "type": "object"
       },
+      "CredentialOut": {
+        "properties": {
+          "created_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Created At"
+          },
+          "hint": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Hint"
+          },
+          "provider": {
+            "$ref": "#/components/schemas/ProviderName"
+          },
+          "status": {
+            "enum": [
+              "active",
+              "unreadable",
+              "none"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "updated_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Updated At"
+          },
+          "used_for": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Used For",
+            "type": "array"
+          }
+        },
+        "required": [
+          "provider",
+          "status",
+          "hint",
+          "created_at",
+          "updated_at",
+          "used_for"
+        ],
+        "title": "CredentialOut",
+        "type": "object"
+      },
+      "CredentialsOut": {
+        "properties": {
+          "enabled": {
+            "title": "Enabled",
+            "type": "boolean"
+          },
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/CredentialOut"
+            },
+            "title": "Items",
+            "type": "array"
+          }
+        },
+        "required": [
+          "enabled",
+          "items"
+        ],
+        "title": "CredentialsOut",
+        "type": "object"
+      },
       "DayUsage": {
         "properties": {
           "day": {
@@ -1507,6 +1596,16 @@
           },
           "detail": {
             "title": "Detail",
+            "type": "string"
+          },
+          "key": {
+            "default": "none",
+            "enum": [
+              "workspace",
+              "server",
+              "none"
+            ],
+            "title": "Key",
             "type": "string"
           },
           "model": {
@@ -2511,6 +2610,13 @@
         "title": "Provider",
         "type": "string"
       },
+      "ProviderName": {
+        "enum": [
+          "anthropic"
+        ],
+        "title": "ProviderName",
+        "type": "string"
+      },
       "ReadyOut": {
         "properties": {
           "checks": {
@@ -2999,6 +3105,21 @@
           "workspace"
         ],
         "title": "SessionOut",
+        "type": "object"
+      },
+      "SetCredentialRequest": {
+        "properties": {
+          "api_key": {
+            "maxLength": 400,
+            "minLength": 20,
+            "title": "Api Key",
+            "type": "string"
+          }
+        },
+        "required": [
+          "api_key"
+        ],
+        "title": "SetCredentialRequest",
         "type": "object"
       },
       "SignInMethodsOut": {
@@ -4763,6 +4884,243 @@
         ]
       }
     },
+    "/api/v1/credentials": {
+      "get": {
+        "description": "Provider keys saved for your workspace. Keys are never returned, only their last\nfour characters.",
+        "operationId": "list_credentials_api_v1_credentials_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CredentialsOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unprocessable Entity"
+          },
+          "502": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Bad Gateway"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Service Unavailable"
+          }
+        },
+        "summary": "List Credentials",
+        "tags": [
+          "credentials"
+        ]
+      }
+    },
+    "/api/v1/credentials/{provider}": {
+      "delete": {
+        "description": "Delete your key for a provider. The server's own key, if any, is used again.",
+        "operationId": "delete_credential_api_v1_credentials__provider__delete",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "provider",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/ProviderName"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unprocessable Entity"
+          },
+          "502": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Bad Gateway"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Service Unavailable"
+          }
+        },
+        "summary": "Delete Credential",
+        "tags": [
+          "credentials"
+        ]
+      },
+      "put": {
+        "description": "Add or replace your key for a provider.\n\nThe key is checked with the provider (a free request that lists one model), then\nstored encrypted. Requests that need this provider then use your key, and your\nprovider bills you for them.",
+        "operationId": "set_credential_api_v1_credentials__provider__put",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "provider",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/ProviderName"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SetCredentialRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CredentialOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unprocessable Entity"
+          },
+          "502": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Bad Gateway"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Service Unavailable"
+          }
+        },
+        "summary": "Set Credential",
+        "tags": [
+          "credentials"
+        ]
+      }
+    },
     "/api/v1/developer/keys": {
       "get": {
         "operationId": "list_keys_api_v1_developer_keys_get",
@@ -5632,7 +5990,7 @@
     },
     "/api/v1/models": {
       "get": {
-        "description": "Supported models, their tokenizers and whether each can run on this server.",
+        "description": "Supported models, their tokenizers and whether each can run on this server.\n\nSigned in, availability also reflects your own provider keys (Settings).",
         "operationId": "list_models_api_v1_models_get",
         "responses": {
           "200": {
@@ -5654,7 +6012,7 @@
     },
     "/api/v1/optimize/capabilities": {
       "get": {
-        "description": "Modes, levels and whether Claude rewriting is configured on this server.",
+        "description": "Modes, levels and whether Claude rewriting is available.\n\nSigned in, this reflects your own Anthropic key (Settings) as well as the server's.",
         "operationId": "optimize_capabilities_api_v1_optimize_capabilities_get",
         "responses": {
           "200": {
